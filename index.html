@@ -26,6 +26,26 @@
       color: #34495e;
       margin: 12px 0 4px;
     }
+
+    /* 脚注：正文上标编号 + 章末脚注列表（由下面的插件从 [^n] 语法生成） */
+    .footnotes {
+      margin-top: 2em;
+      font-size: 0.9em;
+      color: #555;
+    }
+
+    .footnotes hr {
+      border: none;
+      border-top: 1px solid #eaecef;
+    }
+
+    .footnotes ol {
+      padding-left: 1.4em;
+    }
+
+    .fn-back {
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
@@ -79,6 +99,63 @@
                 }
               );
               next(html);
+            });
+          },
+          function (hook) {
+            // marked 不支持 GFM 脚注语法（实测 [^1] 会原样输出成字面文本），
+            // 这里在渲染后补一道转换：
+            //   正文里的 [^1]      -> 上标编号链接
+            //   章末的 [^1]: 说明  -> 章末脚注列表
+            // pandoc（PDF）原生支持同一套语法，因此网站与 PDF 共用一份源文件。
+            function renderFootnotes(html) {
+              var blocks = [];
+              html = html.replace(/<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>/g, function (m) {
+                blocks.push(m);
+                return '@@FNCODE' + (blocks.length - 1) + '@@';
+              });
+
+              var defs = [];
+              html = html.replace(/<p>\[\^(\d+)\]:\s*([\s\S]*?)<\/p>/g, function (_, id, body) {
+                defs.push({ id: id, body: body });
+                return '';
+              });
+
+              if (defs.length) {
+                html = html.replace(/\[\^(\d+)\]/g, function (m, id) {
+                  var i = -1;
+                  defs.forEach(function (d, k) {
+                    if (d.id === id) { i = k; }
+                  });
+                  return i < 0
+                    ? m
+                    : '<sup class="fn-ref" id="fnref-' + id + '"><a href="#fn-' + id +
+                      '" data-fn="fn-' + id + '">' + (i + 1) + '</a></sup>';
+                });
+
+                var items = defs.map(function (d) {
+                  return '<li id="fn-' + d.id + '"><a class="fn-back" href="#fnref-' + d.id +
+                    '" data-fn="fnref-' + d.id + '" title="返回正文">↩</a> ' + d.body + '</li>';
+                });
+                html += '<div class="footnotes"><hr><ol>' + items.join('') + '</ol></div>';
+              }
+
+              return html.replace(/@@FNCODE(\d+)@@/g, function (_, i) {
+                return blocks[+i];
+              });
+            }
+
+            hook.afterEach(function (html, next) {
+              next(renderFootnotes(html));
+            });
+
+            // 跳转由插件接管：普通锚点会触发 hashchange，被 docsify 当成一次路由切换
+            document.addEventListener('click', function (e) {
+              var a = e.target.closest && e.target.closest('[data-fn]');
+              if (!a) { return; }
+              var target = document.getElementById(a.getAttribute('data-fn'));
+              if (!target) { return; }
+              e.preventDefault();
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
             });
           }
         ]
