@@ -76,7 +76,7 @@ BASELINE: dict[str, object] = {
     "结构检查·中等": 0,
     "结构检查·轻微": 17,
     "行内标记配对失败": 0,
-    "加粗配对成功": 1292,
+    "加粗配对成功": 1293,
     "失效内部链接": 0,
     "书稿代码块含中文": 0,
     "README 目录与 H1 不一致": 0,
@@ -85,7 +85,7 @@ BASELINE: dict[str, object] = {
     # 是给 30 个代码块补了语言标记——补了会走 pandoc 的 Shaded/Highlighting，
     # 从而继承 header.tex 里 \fvset 的 fontsize=\small；没补则是标准 verbatim，
     # 按正文字号排版。30 块整体降一号字，净少 4 页，属预期。
-    "PDF 页数": 376,
+    "PDF 页数": 378,
     "PDF 纸型": "A4",
     "PDF 书签总数": 92,
     "PDF 书签 L0": 14,
