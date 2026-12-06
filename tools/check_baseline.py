@@ -81,11 +81,15 @@ BASELINE: dict[str, object] = {
     "书稿代码块含中文": 0,
     "README 目录与 H1 不一致": 0,
     # PDF
-    # 页数是总闸：构建脚本「成功」但吞掉正文时，只有它会变。改 384→380 的原因
-    # 是给 30 个代码块补了语言标记——补了会走 pandoc 的 Shaded/Highlighting，
+    # 页数是总闸：构建脚本「成功」但吞掉正文时，它会明显变；排版改动也会让它
+    # 小幅变化，所以每次变动都要有实测依据。历次变动：
+    # 384→380：给 30 个代码块补了语言标记——补了会走 pandoc 的 Shaded/Highlighting，
     # 从而继承 header.tex 里 \fvset 的 fontsize=\small；没补则是标准 verbatim，
-    # 按正文字号排版。30 块整体降一号字，净少 4 页，属预期。
-    "PDF 页数": 378,
+    # 按正文字号排版。30 块整体降一号字，净少 4 页。
+    # 378→376：build_pdf.py 的 HEADER_TEX 加 \raggedbottom，并给 Gin 设
+    # height=0.5\textheight；大图不再是接近整页的不可分割盒子，断页减少，
+    # \flushbottom 拉伸段距造成的成片空白消失（拉伸型页 87→19），净少 2 页。
+    "PDF 页数": 376,
     "PDF 纸型": "A4",
     "PDF 书签总数": 92,
     "PDF 书签 L0": 14,

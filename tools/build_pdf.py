@@ -66,11 +66,16 @@ GLYPH_MAP = {
 HEADER_TEX = r"""
 % ============ 封面 ============
 \usepackage{graphicx}
-% 图片不超过版心宽度（pandoc 默认按原始尺寸插入，截图会溢出）
+% 图片不超过版心宽度，且高度不超过半个版心（pandoc 默认按原始尺寸插入，截图会溢出）。
+% 只钉宽度时，纵向长图会被 \pandocbounded 按 \textheight 上限撑到接近整页高，
+% 成为不可分割的大盒子：LaTeX 只能在它前面断页，ctexbook 默认的 \flushbottom
+% 再把上一页的弹性段距（\parskip=6pt plus 2pt）拉伸填满，形成成片空白。
+% \raggedbottom 让断页后的空白集中在页底，不再拉开段距；两项需配合使用。
 \makeatletter
 \def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
 \makeatother
-\setkeys{Gin}{width=\maxwidth,keepaspectratio}
+\setkeys{Gin}{width=\maxwidth,height=0.5\textheight,keepaspectratio}
+\raggedbottom
 
 % ============ 页眉页脚 ============
 \usepackage{fancyhdr}
