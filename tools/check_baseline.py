@@ -87,9 +87,12 @@ BASELINE: dict[str, object] = {
     # 从而继承 header.tex 里 \fvset 的 fontsize=\small；没补则是标准 verbatim，
     # 按正文字号排版。30 块整体降一号字，净少 4 页。
     # 378→376：build_pdf.py 的 HEADER_TEX 加 \raggedbottom，并给 Gin 设
-    # height=0.5\textheight；大图不再是接近整页的不可分割盒子，断页减少，
-    # \flushbottom 拉伸段距造成的成片空白消失（拉伸型页 87→19），净少 2 页。
-    "PDF 页数": 376,
+    # height=0.5\textheight；大图不再是接近整页的不可分割盒子，\flushbottom
+    # 拉伸段距造成的成片空白消失（拉伸型页 87→19），净少 2 页。
+    # 376→370：Gin 高度上限收紧到 0.45\textheight（≈320pt），图 4.3 等大图能
+    # 塞进当前页剩余空间，引导句页底留白 332→24pt；全书 >200pt 页底留白
+    # 38→22 页，净少 6 页。
+    "PDF 页数": 370,
     "PDF 纸型": "A4",
     "PDF 书签总数": 92,
     "PDF 书签 L0": 14,

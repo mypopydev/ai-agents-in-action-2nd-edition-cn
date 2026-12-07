@@ -74,7 +74,7 @@ HEADER_TEX = r"""
 \makeatletter
 \def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
 \makeatother
-\setkeys{Gin}{width=\maxwidth,height=0.5\textheight,keepaspectratio}
+\setkeys{Gin}{width=\maxwidth,height=0.45\textheight,keepaspectratio}
 \raggedbottom
 
 % ============ 页眉页脚 ============
