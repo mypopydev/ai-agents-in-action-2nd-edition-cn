@@ -66,16 +66,20 @@ GLYPH_MAP = {
 HEADER_TEX = r"""
 % ============ 封面 ============
 \usepackage{graphicx}
-% 图片不超过版心宽度，且高度不超过半个版心（pandoc 默认按原始尺寸插入，截图会溢出）。
-% 只钉宽度时，纵向长图会被 \pandocbounded 按 \textheight 上限撑到接近整页高，
-% 成为不可分割的大盒子：LaTeX 只能在它前面断页，ctexbook 默认的 \flushbottom
-% 再把上一页的弹性段距（\parskip=6pt plus 2pt）拉伸填满，形成成片空白。
-% \raggedbottom 让断页后的空白集中在页底，不再拉开段距；两项需配合使用。
+\usepackage{placeins}
+% 图片只钉版心宽度、不缩高度；大图由 tools/image_float.lua 合成浮动 figure。
+% 不浮动时，纵向长图经 \pandocbounded 按 \linewidth 缩放后仍约 0.8\textheight，
+% 是不可分割的大盒子，LaTeX 只能在它前面断页：ctexbook 默认的 \flushbottom
+% 会把上一页弹性段距（\parskip=6pt plus 2pt）拉伸填满形成成片空白。
+% \raggedbottom 让空白集中在页底；浮动后图被推迟、后续文字回填当前页，空白从根上减少。
 \makeatletter
 \def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
 \makeatother
-\setkeys{Gin}{width=\maxwidth,height=0.45\textheight,keepaspectratio}
+\setkeys{Gin}{width=\maxwidth,keepaspectratio}
 \raggedbottom
+% 大图约占版心高的 0.8，默认 \topfraction=0.7 会拒绝它放在页顶。
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.05}
 
 % ============ 页眉页脚 ============
 \usepackage{fancyhdr}
@@ -247,6 +251,7 @@ def run_pandoc(src: pathlib.Path, out: pathlib.Path, head: pathlib.Path, date: s
         f"--resource-path={REPO}",
         "--toc", "--toc-depth=2",
         "-H", str(head),
+        "--lua-filter", str(REPO / "tools" / "image_float.lua"),
         "-V", "documentclass=ctexbook",
         # 钉住 fontset。不钉的话 ctex 每次按机器自动判定：它看
         # /System/Library/Fonts/PingFang.ttc 在不在，不在就退回 macold。
