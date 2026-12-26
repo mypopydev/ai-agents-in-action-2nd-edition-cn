@@ -31,21 +31,18 @@
 \end{frame}
 
 \begin{frame}[fragile]{FastAPI 服务化}
-{\footnotesize\color{muted}code/chapter\_08/02\_app.py（节选）}\par\vspace{0.2em}
 \begin{verbatim}
-from fastapi import FastAPI
-from agents import Agent, Runner
-
-app = FastAPI()
-
-@app.post("/generate")
-async def generate(request: PromptRequest):
-    result = await Runner.run(agent, request.prompt)
-    return {"result": result.final_output}
+@app.post("/generate", response_class=Response)
+async def generate(body: GenerateIn):
+    agent = build_agent()
+    with trace("Image generation"):
+        result = await Runner.run(agent, body.input)
+    # ...
+    return Response(content=png_bytes, media_type="image/png")
 \end{verbatim}
-\takeaway{把 Agent 包成标准 API，便于鉴权、限流、监控与复用。}
-\note{示例为教学节选；实际脚本 02\_app.py 包含图像生成工具与风格配置，可引导学员阅读完整文件。}
-\srcnote{cn-book/8.部署智能体与智能体系统.md §8.1.3}
+\takeaway{客户端 POST JSON：\code{{"input": "…"}}。成功返回 PNG 字节（\code{image/png}），不是 JSON。}
+\note{此页省略了日志、图像结果提取与解码；每次请求新建 Agent，模型与工具配置固定。没有图像输出时返回 HTTP 500，不会返回成功 JSON。前端检查 HTTP 状态，并按 Blob 读取图像。}
+\srcnote{code/chapter\_08/02\_app.py（节选）；书稿 §8.1.2，清单 8.2}
 \end{frame}
 
 \begin{frame}[fragile]{Docker 容器化}
@@ -70,7 +67,7 @@ CMD ["sh", "-c", "uvicorn 02_app:app --host 0.0.0.0 --port ${PORT}"]
 \begin{itemize}
   \item \textbf{运行时}：边缘、API 或事件驱动
   \item \textbf{拓扑}：按协作模式选多智能体结构
-  \item \textbf{状态与幂等}：重试不产生重复副作用
+  \item \textbf{状态与幂等}：示例只缓存同进程中已完成的请求，演示顺序重放
   \item \textbf{可观测与成本}：追踪、预算与限流
 \end{itemize}
 \column{0.46\textwidth}
@@ -78,7 +75,8 @@ CMD ["sh", "-c", "uvicorn 02_app:app --host 0.0.0.0 --port ${PORT}"]
 \includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH08_F09_Lanham4.png}\\
 {\footnotesize\color{muted}原书图 8.9：多智能体拓扑（英文原图）}
 \end{columns}
-\srcnote{cn-book/8.部署智能体与智能体系统.md §8.3}
+\takeaway{缓存不保证并发、跨进程或重启后的去重；生产环境需共享持久状态、原子占位和业务侧去重。}
+\srcnote{书稿 §8.3.4；code/chapter\_08/06\_idempotent\_key\_example.py}
 \end{frame}
 
 \begin{frame}{安全与治理}
@@ -97,9 +95,9 @@ CMD ["sh", "-c", "uvicorn 02_app:app --host 0.0.0.0 --port ${PORT}"]
 \begin{frame}{课堂练习与小结}
 \begin{block}{练习（对应实验 7）}
 \begin{enumerate}
-  \item 阅读 \code{02_app.py}，找出 API 入口与工具配置
+  \item 阅读 \code{02_app.py}，指出 \code{/generate} 的请求字段、响应类型与工具配置
   \item 阅读 \code{Dockerfile} 与 \code{README_DOCKER.md}，列出须外部化的配置项
-  \item 阅读 \code{06_idempotent_key_example.py}，说明幂等键如何防止重复副作用
+  \item 阅读 \code{06_idempotent_key_example.py}，说明 \code{/tool} 的顺序重放条件与缓存边界
   \item 为第 1 章画的五层能力图补上部署与安全边界
 \end{enumerate}
 \end{block}

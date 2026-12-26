@@ -5,23 +5,23 @@
 \begin{itemize}
   \item 阅读 FastAPI 服务入口与工具配置
   \item 阅读 Dockerfile 并列出须外部化的配置项
-  \item 理解幂等键如何防止重复副作用
+  \item 区分顺序重放缓存与生产幂等保证
   \item 完成一份部署与安全检查清单
 \end{itemize}
 \end{notebox}
 
 \section{先修与目录}
 
-完成实验 0；所有命令在 \code{code/chapter_08/} 下执行。本实验以代码阅读与清单设计为主；实际运行服务与容器需 API Key、Docker 与网络。
+完成实验 0。从仓库外层根目录进入 \code{code/chapter_08/}；可选本机运行使用已激活且装好本章 \code{requirements.txt} 的虚拟环境，不需要 Docker。在线生图另需网络和有权限的 API Key。
 
 \section{步骤 1：阅读 FastAPI 服务（可离线）}
 
 \begin{verbatim}
 cd code/chapter_08
-python3 -m py_compile 02_app.py
+python -m py_compile 02_app.py
 \end{verbatim}
 
-在 \code{02_app.py} 中找出：API 入口、请求模型、工具配置（\code{TOOL_CONFIG}）与跨域中间件。
+在 \code{02_app.py} 中找出请求模型、\code{TOOL_CONFIG} 与跨域中间件。\code{POST /generate} 接收 JSON \code{{"input": "…"}}；成功返回 PNG 字节（\code{image/png}），无图像输出时返回 HTTP 500。
 
 \section{步骤 2：阅读容器化配置（可离线）}
 
@@ -37,13 +37,35 @@ API Key、数据库口令等敏感信息不得写入 Dockerfile 或提交到仓�
 \section{步骤 3：幂等与可靠性（可离线）}
 
 \begin{verbatim}
-python3 -m py_compile 06_idempotent_key_example.py
+python -m py_compile 06_idempotent_key_example.py
 \end{verbatim}
 
-阅读 \code{06_idempotent_key_example.py}，说明重试时幂等键如何避免重复写入或重复扣费。
-\begin{warnbox}[可选运行]
-若本机具备 \code{fastapi}、\code{uvicorn} 与 API Key，可按 \code{README_DOCKER.md} 启动服务并用 \code{curl} 验证；否则仅完成静态阅读。
-\end{warnbox}
+\code{06_idempotent_key_example.py} 的 \code{POST /tool} 是独立的模拟接口，与 \code{/generate} 无关。它从 \code{name} 和 \code{args} 生成键，在同一进程内复用已完成的结果；并发请求可能同时未命中，跨进程及重启不共享缓存。示例没有实际写入或扣费。
+
+\paragraph{可选：本机顺序重放（不需要 API Key）}
+\begin{verbatim}
+python -m uvicorn 06_idempotent_key_example:app --port 8001
+\end{verbatim}
+在新启动的单进程服务上，另开终端将下列请求顺序执行两次，第一次结束后再发第二次。预期 \code{key} 和 \code{result} 相同，\code{cached} 依次为 \code{false}、\code{true}。
+\begin{verbatim}
+curl -fsS http://127.0.0.1:8001/tool \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"echo","args":{"text":"demo"}}'
+\end{verbatim}
+
+\paragraph{可选：本机服务与在线生图分开验收}
+\begin{verbatim}
+python -m uvicorn 02_app:app --port 8000
+\end{verbatim}
+另开终端执行第一条命令，核对服务启动和请求模型，不算生图通过。仅在线组在启动服务的终端配置 API Key 后执行第二条：
+\begin{verbatim}
+curl -fsS http://127.0.0.1:8000/openapi.json
+curl -fsS http://127.0.0.1:8000/generate \
+  -H 'Content-Type: application/json' \
+  -d '{"input":"Draw a blue circle"}' -o lab07-image.png \
+  -w 'HTTP %{http_code} %{content_type}\n'
+\end{verbatim}
+仅当 HTTP 200、响应类型为 \code{image/png} 且文件能解码为 PNG，才记为生图通过。容器另需 Docker；本机通过不等于容器通过。
 
 \section{步骤 4：部署与安全检查清单}
 
@@ -57,9 +79,9 @@ python3 -m py_compile 06_idempotent_key_example.py
 \section{检查点与预期结果}
 
 \begin{itemize}
-  \item 能指出服务入口、外部化配置项与幂等机制
+  \item 能指出接口契约、配置项，以及顺序重放为何不等于生产幂等
   \item 能独立写出一份覆盖可靠性与安全的部署检查清单
-  \item 离线学习者完成步骤 1–4，并记录未运行的在线步骤及原因
+  \item 静态组完成步骤 1–4 的必做项；运行组分别记录本机启动、顺序重放及在线生图的结果，未运行项注明原因
 \end{itemize}
 
 \srcnote{对应 cn-book/8.部署智能体与智能体系统.md §8.1–8.5；code/chapter\_08/ 实际文件}
