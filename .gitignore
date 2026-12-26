@@ -13,3 +13,6 @@ dist/
 # 培训材料中间产物与生成报告（源脚本入库）
 training/build/
 training/dist/
+
+# macOS 系统文件
+.DS_Store
