@@ -3,62 +3,58 @@
 
 \begin{notebox}[实验目标]
 \begin{itemize}
-  \item 对比 CoT 与 ReAct 的执行轨迹
-  \item 观察 ToT 与 Reflexion 的分支/反思开销
-  \item 使用 Sequential Thinking MCP Server 分析分步推理
+  \item 用同一道题对比 CoT 与 ReAct 的可观察输出
+  \item 分别识别 ToT 的分支与 Reflexion 的反馈循环
+  \item 区分 Sequential Thinking 的工具发现、工具调用和结果校验
 \end{itemize}
 \end{notebox}
 
 \section{先修与目录}
 
-完成实验 0、2；所有命令在 \code{code/chapter_05/} 下执行。本实验需要 API Key；无 Key 时完成步骤 1 的静态阅读并记录预期轨迹。
+完成实验 0、2，激活通用环境。从仓库根目录进入 \code{code/chapter_05/}。步骤 2–4 的运行需 API Key 和网络；步骤 4 另需 Node.js、\code{npx} 及可用的 npm 包。无 Key 时完成步骤 1 和步骤 4 的静态算术检查。
 
-\section{步骤 1：阅读推理模式脚本（可离线）}
+\section{步骤 1：阅读脚本（可离线）}
 
 \begin{verbatim}
 cd code/chapter_05
-python3 -m py_compile 02_CoT_agent.py 02_ReAct_agent.py
+python -m py_compile 02_CoT_agent.py 02_ReAct_agent.py
 \end{verbatim}
 
-对照 \code{02_CoT_agent.py} 与 \code{02_ReAct_agent.py}：后者多了 \code{@function_tool} 工具与「先思考→调用→反思」的指令。在纸面写出两者的循环差异。
+找出 CoT 的分步作答指令、ReAct 的工具注册及反思指令。语法检查不表示模型或工具已被调用。
 
-\section{步骤 2：运行 CoT 与 ReAct（需 API Key）}
+\section{步骤 2：用同一题对比 CoT 与 ReAct}
+
+在当前章节目录自备一份 \code{02_ReAct_agent.py} 的副本，命名为 \code{react_lab04.py}。只把副本的 \code{problem} 改成 CoT 脚本里 \code{question} 的原文（2025 年先倒退 10 年，再前进 5 年），不改仓库示例。用相同模型与配置运行：
 
 \begin{verbatim}
-python3 02_CoT_agent.py
-python3 02_ReAct_agent.py
+python 02_CoT_agent.py
+python react_lab04.py
 \end{verbatim}
 
-记录两者对同一时间旅行问题的答案与中间步骤，重点看 ReAct 是否调用了 \code{travel_back}、\code{travel_forward}。
+手算预期为 2020 年。记录最终答案及输出中展示的计算步骤；ReAct 的工具是按需调用的，若未查看追踪，就把调用状态记为「未核实」。答对不等于调用过工具。
 
-\section{步骤 3：ToT 与 Reflexion（需 API Key）}
+\section{步骤 3：分别观察 ToT 与 Reflexion}
 
 \begin{verbatim}
-python3 03_ToT_agents.py
-python3 03_reflexion_agents.py
+python 03_ToT_agents.py
+python 03_reflexion_agents.py
 \end{verbatim}
 
-\begin{warnbox}[文件名差异]
-书稿清单写作 \code{03_relexion_agents.py}，实际文件名为 \code{03_reflexion_agents.py}；以实际文件名为准。
-\end{warnbox}
+ToT 记录候选分支与有无扩展结果；Reflexion 记录每次尝试、反馈及退出原因。两支脚本用不同题目且不统一输出 Token 用量；本步骤只描述观察到的结构，不把耗时、答案或 Token 差异归因于推理模式。
 
-比较两者相对 ReAct 多出的 Token 消耗与迭代次数，并判断收益是否值得。
-
-\section{步骤 4：Sequential Thinking（需 API Key 与 MCP）}
+\section{步骤 4：工具发现与时间旅行校验}
 
 \begin{verbatim}
-python3 04_sequential_thinking_agent.py
-python3 04_time_travel_agent.py
+python 04_sequential_thinking_agent.py
 \end{verbatim}
 
-观察结构化推理步骤如何输出，以及「时间旅行」能否回看并修正中间步骤。
+此脚本列出工具，不验证分步推理或修正。另打开 \code{04_time_travel_agent.py} 做静态检查：前进 50 年应把 1925 变为 1975，但现有 \code{travel_forward} 返回减法结果 1875。这与步骤 2 的 ReAct 工具不同；不要用该脚本的运行结果验收分步修正。
 
 \section{检查点与预期结果}
 
 \begin{itemize}
-  \item 能用一句话说清 CoT、ReAct、ToT、Reflexion 的差别
-  \item 能举例说明什么任务适合简单推理、什么任务值得多分支
-  \item 离线学习者至少完成步骤 1 并记录未运行的在线步骤及原因
+  \item 在线：提交同题的两份输出、手算结果和工具观察状态；另记录 ToT 的分支、Reflexion 的反馈和 Sequential Thinking 的工具列表。不要求模型文本一致。
+  \item 离线：提交 CoT/ReAct 的指令与工具差异、2020 年的手算过程、步骤 4 的加减法核对及未运行项。不要把这些记录为实跑轨迹。
 \end{itemize}
 
-\srcnote{对应 cn-book/5.智能体推理与规划.md §5.1–5.5；code/chapter\_05/ 实际文件名}
+\srcnote{对应 cn-book/5.智能体推理与规划.md §5.1–5.5；code/chapter\_05/ 实际脚本}

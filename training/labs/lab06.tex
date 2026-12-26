@@ -3,67 +3,54 @@
 
 \begin{notebox}[实验目标]
 \begin{itemize}
-  \item 用基准问题建立评估基线
-  \item 对比事实依据校验与护栏的效果
-  \item 阅读批评 Agent 的评分维度
-  \item （可选）连接 Phoenix 观察追踪与标注
+  \item 用固定题集与判分规则建立可比较的评估基线
+  \item 区分事实依据校验、护栏拦截与未观察到拦截
+  \item 阅读批评 Agent 的评分与反馈；可选观察 Phoenix 追踪
 \end{itemize}
 \end{notebox}
 
 \section{先修与目录}
 
-完成实验 0、2、5；所有命令在 \code{code/chapter_07/} 下执行。基准与评估脚本需 API Key；无 Key 时完成步骤 1 的静态阅读。
+完成实验 0、2、5，激活通用环境；从仓库根目录进入 \code{code/chapter_07/}。运行基准和护栏需 API Key 及网络；无 Key 或断网时只做步骤 1 和 4 的静态阅读。
 
-\section{步骤 1：阅读基准与检索实现（可离线）}
+\section{步骤 1：核对基准、检索与分数口径}
+
+在编辑器中打开 \code{01_RAG_agent.py} 至 \code{04_RAG_agent.py}，找出 \code{_benchmarks} 和检索工具。题集相同，01–03 版以去除首尾空白、忽略大小写后的整串相等判分，04 版改由评估 Agent 依据期望词给出判断。\code{Wrong answer was} 是预置反例，不是模型实答。
+
+\section{步骤 2：运行 TDAD 基准（需 Key 和网络）}
 
 \begin{verbatim}
 cd code/chapter_07
-python3 -m py_compile 01_RAG_agent.py 02_RAG_agent.py
+python 01_RAG_agent.py
+python 02_RAG_agent.py
+python 03_RAG_agent.py
+python 04_RAG_agent.py
 \end{verbatim}
 
-在 \code{01_RAG_agent.py} 中找出 \code{_benchmarks} 与 \code{search_knowledge}，说明「先写测试再实现」如何体现在代码结构里。
+在相同条件下，每个版本重复运行三次，逐题记下实答与脚本判定。再按同一口径重评四版：从模型实答去除首尾空白、忽略大小写，与期望词整串比对，记录每次通过题数（满分 5）及其范围。04 版自带的评估 Agent 判分另列，不混入跨版统计。若同时改了模型、检索或提示词，只描述差异，不归因给单一改动。额度不足时标注实际运行次数，不把单次结果当稳定结论。
 
-\section{步骤 2：运行 TDAD 基准（需 API Key）}
-
-依次运行 \code{01_RAG_agent.py} 至 \code{04_RAG_agent.py}，每一版对应一次迭代。记录每版在基准上的通过情况，并总结改动带来了什么改善。
-
-\section{步骤 3：事实依据校验与护栏（需 API Key）}
+\section{步骤 3：事实依据校验与护栏（需 Key 和网络）}
 
 \begin{verbatim}
-python3 05_RAG_grounding_agent.py
-python3 06_RAG_grounding_with_guardrails.py
+python 05_RAG_grounding_agent.py
+python 06_RAG_grounding_with_guardrails.py
 \end{verbatim}
 
-\begin{warnbox}[术语口径]
-\code{Grounding} 在第 7 章统一译为「事实依据校验」；\code{rubric} 为「评分量表」；\code{critic} 为「批评 Agent」。
-\end{warnbox}
+05 版报告判定与反馈，06 版在校验结果为否时拦截。实际看到 \code{Guardrail tripped. Info:} 且答案改为 \code{No grounded answer available.} 才记为观察到拦截。默认题目有知识库依据，且预置反例没有送入模型；没出现拦截只能记为「未观察到」，不能断言护栏通过或失效。纸面正反例：同一证据说引擎旋转反物质环，预期放行 \code{antimatter}、拦截 \code{fusion}；这是预期判据，不是实跑结论。
 
-比较加入护栏后，缺乏依据的回答是否被拦截。
-\begin{warnbox}[文件名差异]
-书稿清单写作 \code{06_RAG_grounding_guardrail_agent.py}，实际文件名为 \code{06_RAG_grounding_with_guardrails.py}；以实际文件名为准。
-\end{warnbox}
+\section{步骤 4：静态阅读批评 Agent}
 
-\section{步骤 4：批评 Agent（代码阅读）}
-
-\begin{verbatim}
-python3 08_image_vision_critic_agents.py   # 阅读
-\end{verbatim}
-
-找出批评 Agent 的评分维度与反馈如何回传给生成 Agent。
+用编辑器打开 \code{08_image_vision_critic_agents.py}，不要执行。任选一个评分维度，标出评估函数和反馈回流到下一轮的代码。
 
 \section{步骤 5：Phoenix 追踪（可选）}
 
-按 \code{09_arize_phoenix_tracing.py} 与 \code{10_arize_phoenix_metadata.py} 连接本地 Phoenix 服务，观察追踪树与元数据。
-\begin{warnbox}[运行环境]
-Phoenix 需额外服务进程与网络端口；受限环境可跳过，仅阅读脚本理解追踪的数据结构。
-\end{warnbox}
+参照 \code{09_arize_phoenix_tracing.py} 和 \code{10_arize_phoenix_metadata.py} 连接 Phoenix，观察追踪树与元数据。此步骤需要额外依赖、服务及模型配置；条件不足时只阅读脚本。
 
 \section{检查点与预期结果}
 
 \begin{itemize}
-  \item 能说明 TDAD 的「先测试、后实现、再回归」循环
-  \item 能解释事实依据校验与护栏的作用差异
-  \item 离线学习者至少完成步骤 1 与步骤 4，并记录未运行的在线步骤及原因
+  \item 在线：提交逐轮逐题记录、统一口径下的每版通过范围，以及护栏实测状态。没有触发证据时明确标注。
+  \item 离线：提交两种判分规则、纸面正反例、评分及反馈位置，标注未运行；不提交虚构的通过率或拦截日志。
 \end{itemize}
 
-\srcnote{对应 cn-book/7.通过评估与反馈构建稳健的智能体.md §7.1–7.5；code/chapter\_07/ 实际文件名；本报告 C9}
+\srcnote{对应 cn-book/7.通过评估与反馈构建稳健的智能体.md §7.1–7.5；code/chapter\_07/ 实际脚本}

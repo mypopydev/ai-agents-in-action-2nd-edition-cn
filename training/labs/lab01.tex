@@ -3,82 +3,73 @@
 
 \begin{notebox}[实验目标]
 \begin{itemize}
-  \item 用 \code{FastMCP} 编写一个含 2 个工具的本地 MCP 服务器
-  \item 用 \code{MCPServerStdio} 在 Agent 中接入并调用
-  \item 用 \code{MCPServerSse} 复现远程传输方式
-  \item 使用 MCP Inspector 观察工具发现与调用
+  \item 验证本地工具，再比较 STDIO 子进程与独立运行的 SSE 服务
+  \item 区分工具本身、MCP 连接和模型驱动调用的验收证据
 \end{itemize}
 \end{notebox}
 
-\section{先修与目录}
+\section{准备独立的 Python 3.12 环境}
 
-完成实验 0；所有命令在 \code{code/chapter_03/} 下执行。涉及模型调用的步骤需 API Key；无 Key 时执行到「步骤 3」并用 Inspector 验证工具列表。
-
-\section{步骤 1：阅读并运行参考服务器}
-
-\code{01_claude_mcp_server.py} 定义了 \code{FastMCP("Research Tools")} 与 \code{get_research_sources()}。先看代码，再确认工具签名与 docstring 如何共同决定 Agent 能否正确调用。
+从仓库外层根目录执行。先退出实验 0 的通用环境。Windows PowerShell 用 \code{py -3.12} 创建环境，再从章节目录运行 \cmd{.\textbackslash.venv\textbackslash Scripts\textbackslash Activate.ps1}。之后本实验各终端都从 \code{code/chapter_03/} 操作，并激活同一个专用环境。
 
 \begin{verbatim}
 cd code/chapter_03
-python3 -m py_compile 01_claude_mcp_server.py
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install 'mcp[cli]==1.30.0' \
+    'openai-agents==0.30.0' 'openai==3.76.1'
+python -m pip check
+python -c "from mcp.server.fastmcp import FastMCP"
+mcp --help
 \end{verbatim}
 
-\section{步骤 2：用 STDIO 接入 Agent}
+安装命令中的反斜线是 Bash 续行符，PowerShell 中把安装命令合为一行。锁定组合已在书稿练习 3 的独立环境中验证本地 MCP 调用，不是本实验的在线验收结果。\code{FastMCP} 导入失败时先核对当前解释器与安装版本。
+
+\section{步骤 1：检查工具本身（不需 Key）}
 
 \begin{verbatim}
-python3 02_mcp_agent_stdio_server.py
+python -c "from importlib import import_module as m; print(
+    m('01_claude_mcp_server').get_research_sources())"
 \end{verbatim}
 
-\cmd{02\_mcp\_agent\_stdio\_server.py} 通过 \cmd{MCPServerStdioParams(command="mcp", args=["run", str(SCRIPT)])} 启动服务器子进程。
-\begin{warnbox}[常见错误]
-若报「找不到 \code{mcp} 命令」，确认虚拟环境已激活且 \code{mcp[cli]} 已安装；\code{SCRIPT} 使用绝对路径，勿从其他目录直接运行脚本。
-\end{warnbox}
+预期列表依次为 \code{Wikipedia}、\code{Google}、\code{YouTube}。这是直接调用 Python 函数，尚未检验 MCP 连接。阅读函数签名和 docstring；可在自用副本新增一个带字符串参数的工具，并重新检查参数定义。
 
-\section{步骤 3：用 Inspector 观察工具（可离线）}
+\section{步骤 2：用 STDIO 接入 Agent（需 Key 和网络）}
+
+先按实验 0 在当前终端设置 \code{OPENAI_API_KEY}，再运行：
+\begin{verbatim}
+python 02_mcp_agent_stdio_server.py
+\end{verbatim}
+
+脚本通过 \code{mcp run} 启动服务器子进程；若找不到 \code{mcp}，回到环境自检。记录实际看到的模型答案；需确认工具调用时，另查看对应的追踪记录，不能只凭答案认定工具被调用。
+
+\section{步骤 3：用 Inspector 验证协议（可选，不需 Key）}
 
 \begin{verbatim}
 npx @modelcontextprotocol/inspector
 \end{verbatim}
 
-在打开的界面中选择 STDIO，填写运行命令为 \code{mcp run 01_claude_mcp_server.py}（参数用绝对路径），连接后在 Tools 页查看工具名、描述与输入 Schema，并手动触发一次调用。
+需 Node.js 和可用的 npm 包；未预装且缓存未命中时需联网。选择 STDIO，命令填 \code{mcp}，参数填 \code{run} 和脚本的绝对路径。连接后在 Tools 页查看工具名、描述及输入 Schema，调用一次并核对实际返回列表。只读会话仍可调试工具，只是不能保存服务器列表。
 
-\begin{notebox}[版本适配（对应译本「译者注·版本勘误」）]
-新版 Inspector 不带参数启动，区分可写 catalog（\code{--catalog} 或默认）与只读会话（\code{--config}/ad-hoc）；\code{--catalog}、\code{--config} 与 ad-hoc 三者互斥。旧 \code{mcp dev} 流程已不再适用，界面添加服务器时参数仍需绝对路径。
-\end{notebox}
+\section{步骤 4：改用 SSE（客户端需 Key 和网络）}
 
-\section{步骤 4：改用 SSE 传输（需 API Key）}
-
-终端 A 启动 SSE 服务器：
-
+终端 A 激活专用环境，在章节目录启动服务器；该启动步骤本身不需 Key：
 \begin{verbatim}
 mcp run -t sse 01_claude_mcp_server.py
 \end{verbatim}
 
-终端 B 运行客户端：
-
+终端 B 激活同一个环境，进入同一章节目录并设置 \code{OPENAI_API_KEY}，再运行：
 \begin{verbatim}
-python3 03_mcp_agent_sse_server.py
+python 03_mcp_agent_sse_server.py
 \end{verbatim}
 
-\cmd{03\_mcp\_agent\_sse\_server.py} 用 \code{MCPServerSse} 连接 \code{http://localhost:8000/sse}。
-\begin{warnbox}[热更新陷阱]
-SSE 服务器在进程内常驻：修改服务器代码后必须 \code{Ctrl-C} 重启终端 A，否则 Agent 仍使用旧工具。STDIO 每次启动新子进程，会自动重读文件。
-\end{warnbox}
+客户端连 \code{http://localhost:8000/sse}；两端可以在同一台机器。保留服务器日志。实验结束后在终端 A 按 Ctrl-C 停止服务；修改工具后需重启该服务再复测。
 
-\section{步骤 5：扩展练习}
-
-\begin{enumerate}
-  \item 给服务器新增一个带参数的工具 \code{summarize(text: str) -> str}，在 Inspector 中确认参数 Schema
-  \item 故意把 docstring 写空，观察 Agent 是否仍能选中该工具
-  \item （可选）结合 \code{06_mcp_time_travel_tracker.py} 观察有状态服务器如何用 \code{_journal} 在多次调用间共享数据
-\end{enumerate}
-
-\section{检查点与预期结果}
+\section{验收}
 
 \begin{itemize}
-  \item STDIO 与 SSE 两种方式都返回 \code{Wikipedia, Google, YouTube}
-  \item Inspector 中可见工具名、描述与输入 Schema
-  \item 离线学习者至少完成步骤 1、3、5(1)，并记录未运行的在线步骤及原因
+  \item 在线：分别记录 STDIO、SSE 的运行结果，答案应包含三个来源，措辞与格式不要求相同。有工具调用证据时单独标注；没有则记为未核实。
+  \item 无 Key：提交步骤 1 的实际列表；能用 Inspector 时附一次工具调用结果。仅启动 SSE 或仅得到直接函数输出，不计为 Agent 或 MCP 调用通过。断网且未备齐依赖时提交静态检查记录，并标注未运行。
 \end{itemize}
 
-\srcnote{对应 cn-book/3.AI智能体的MCP操作.md §3.2–3.4；code/chapter\_03/ 实际文件名；本报告 C5–C10}
+\srcnote{对应 cn-book/3.AI智能体的MCP操作.md §3.2–3.4 及练习 3；code/chapter\_03/ 实际脚本}

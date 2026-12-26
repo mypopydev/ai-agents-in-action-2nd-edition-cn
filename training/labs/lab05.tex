@@ -3,68 +3,56 @@
 
 \begin{notebox}[实验目标]
 \begin{itemize}
-  \item 用 TF-IDF 与余弦相似度建立检索基线
-  \item 用 Chroma DB 完成文档写入与语义查询
-  \item 对比向量 RAG 与混合搜索 RAG 的召回
-  \item 阅读混合记忆实现，理解压缩与遗忘
+  \item 用 TF-IDF 和余弦相似度建立不依赖模型服务的检索基线
+  \item 区分本地 Chroma 集合与联网生成嵌入
+  \item 对比同题的检索依据，定位混合记忆的读取与写入
 \end{itemize}
 \end{notebox}
 
 \section{先修与目录}
 
-完成实验 0、2；所有命令在 \code{code/chapter_06/} 下执行。TF-IDF 与 Chroma 部分可离线；Agent 生成部分需 API Key。
+完成实验 0、2，激活通用环境。断网前预装 \code{numpy}、\code{plotly} 和 \code{scikit-learn}；步骤 1 的绘图部分需要可用的图形界面。在线步骤另需 \code{chromadb} 等通用依赖、API Key 和网络。
 
-\section{步骤 1：相似度基线（可离线）}
+\section{步骤 1：本地相似度与 TF-IDF 检索}
 
+从仓库外层根目录执行。依赖已预装时跳过安装；否则联网安装或使用准备好的本地包。没有图形界面时跳过第一个脚本，仍可做终端检索。两支脚本都不调用外部模型。
 \begin{verbatim}
+python -m pip install numpy plotly scikit-learn
 cd code/chapter_06
-python3 document_vector_similarity.py
+python document_vector_similarity.py
+python document_vector_database.py
 \end{verbatim}
 
-输入文档编号（0–7），观察余弦相似度排序是否与直觉一致。这一步不依赖模型或外部服务。
+第一个脚本输入文档编号 \code{0}，核对自身相似度约为 1；柱状图按原文档顺序展示，不是排序结果。第二个脚本输入 \code{blue sky}、再输入 \code{2}，记录前两条文档及分数；它在内存里查 TF-IDF 向量，不创建 Chroma 集合。两个脚本都可输入 \code{exit} 结束。
 
-\section{步骤 2：Chroma 向量数据库（可离线）}
+\section{步骤 2：Chroma 写入与查询（需 Key 和网络）}
 
 \begin{verbatim}
-python3 document_vector_database.py
-python3 document_query_chromadb.py
+python document_query_chromadb.py
 \end{verbatim}
 
-\begin{warnbox}[依赖说明]
-该章节依赖 \code{chromadb} 与嵌入模型；首次运行可能下载嵌入模型或需要额外包（如 \code{scikit-learn}）。若离线环境缺少模型权重，记录缺失项并跳至步骤 4 的代码阅读。
-\end{warnbox}
+仍从章节目录运行，输入相同查询和条数。脚本为写入的文档和查询分别调用 OpenAI Embeddings。记录返回片段及距离，不把它与 TF-IDF 相似度的数值直接比较。无 Key 时跳过实际查询，可静态指出两处嵌入调用。
 
-\section{步骤 3：向量 RAG 与混合搜索（需 API Key）}
+\section{步骤 3：向量 RAG 与混合搜索（需 Key 和网络）}
 
+从当前章节目录退到 \code{code/} 再执行。两支脚本以当前目录解析样例剧本与持久化索引；首次运行还可能获取词元编码数据或嵌入模型。
 \begin{verbatim}
-python3 02_RAG_agent_vector.py
-python3 02_RAG_agent_hybrid.py
+cd ..
+python chapter_06/02_RAG_agent_vector.py
+python chapter_06/02_RAG_agent_hybrid.py
 \end{verbatim}
 
-用同一问题分别运行两个脚本，比较返回的检索片段与最终答案。
-\begin{warnbox}[文件名差异]
-目录中同时存在 \code{02_RAG_agent_vecotr.py}（拼写笔误）与 \code{02_RAG_agent_vector.py}；培训统一使用正确拼写 \code{02_RAG_agent_vector.py}。
-\end{warnbox}
+两支脚本都内置问题，不需在终端输入。只对比原文相同的首题（Doc 约 Marty 在哪里、几点见面），分别保存最终答案。有工具追踪时另记录返回的片段；只拿到最终答案时，不比较召回质量。
 
-\section{步骤 4：MCP 记忆与混合记忆（代码阅读）}
+\section{步骤 4：静态阅读 MCP 与混合记忆}
 
-\begin{verbatim}
-python3 03_create_memories_mcp.py        # 阅读
-python3 04_hybrid_memory_agent.py        # 阅读
-\end{verbatim}
-
-在代码中找出：记忆如何分类（语义/情景/程序），以及压缩与遗忘在何处触发。
-\begin{warnbox}[术语口径]
-\code{hybrid search}（混合搜索）与 \code{hybrid retrieval}（混合检索）在术语表中仍属「待裁定」项；培训课件按英文二分表述，不擅自统一。
-\end{warnbox}
+用编辑器打开章节内的 \code{03_create_memories_mcp.py} 和 \code{04_hybrid_memory_agent.py}，不要执行。标出实体、关系、观察的写入入口，再标出提示词中的向量检索、图谱检索与双写规则。说明哪些是实际工具，哪些只是给 Agent 的指令。示例没有实现压缩或遗忘，不要求寻找触发点。
 
 \section{检查点与预期结果}
 
 \begin{itemize}
-  \item 能解释余弦相似度矩阵的含义
-  \item 能说清向量 RAG 与混合搜索各自适用情形
-  \item 能指出混合记忆里压缩/遗忘的实现位置
-  \item 离线学习者至少完成步骤 1 与步骤 4，并记录未运行的在线步骤及原因
+  \item 在线：提交步骤 1 的基线、步骤 2 的片段和距离、步骤 3 同题对照及依据是否可见；附步骤 4 的读写位置。
+  \item 离线：依赖齐备时提交步骤 1 的实际结果，并完成步骤 4；不能运行时写明缺少的依赖或图形环境，提交静态读写位置与未运行项，不填写假设的分数。
 \end{itemize}
 
-\srcnote{对应 cn-book/6.为智能体处理记忆与知识RAG.md §6.1–6.5；code/chapter\_06/ 实际文件名}
+\srcnote{对应 cn-book/6.为智能体处理记忆与知识RAG.md §6.1–6.5；code/chapter\_06/ 实际脚本}
