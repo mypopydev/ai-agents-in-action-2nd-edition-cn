@@ -1,0 +1,182 @@
+% ============ 第 3 章 使用 MCP 为 AI Agent 添加行动能力 ============
+\sectionframe{3}{使用 MCP 为 AI Agent 添加行动能力}
+
+\begin{frame}{学习目标}
+\objectives{
+\begin{itemize}
+  \item 说明 MCP 的三组件与三原语
+  \item 区分 STDIO 与 SSE 传输及本地/远程部署模式
+  \item 在 Agent 中接入本地与远程 MCP 服务器
+  \item 从零构建一个 MCP 服务器并连接
+\end{itemize}
+}
+\note{本章是从「概念」走向「动手」的第一章，也是实验 1 的理论基础。建议先讲架构与传输，再现场演示代码，最后让学员完成 lab01。版本适配说明见末尾一页，务必提醒学员工具版本差异。}
+\end{frame}
+
+\begin{frame}{MCP 解决的标准化问题}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item 工具碎片化：每个模型都要单独适配
+  \item 数据访问不统一：缺少通用接口
+  \item 跨模型不互通：客户端与服务器强耦合
+  \item 编排困难、安全边界模糊
+\end{itemize}
+\takeaway{MCP 把「工具如何被发现与调用」变成标准协议。}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.55\textheight,keepaspectratio]{CH03_F01_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 3.1：标准化问题（英文原图）}
+\end{columns}
+\srcnote{cn-book/3.AI智能体的MCP操作.md §3.1.1}
+\end{frame}
+
+\begin{frame}{MCP 架构：三组件与三原语}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{description}
+  \item[Client] 嵌入在宿主（Claude Desktop、Agent）中
+  \item[Server] 暴露能力的服务进程
+  \item[Service] 背后被连接的外部系统或数据源
+\end{description}
+\vspace{0.3em}
+\textbf{三原语：}
+\begin{itemize}
+  \item \textbf{Tools}：模型控制，主动调用
+  \item \textbf{Resources}：用户/应用控制，提供数据
+  \item \textbf{Prompts}：用户控制，可复用提示模板
+\end{itemize}
+\column{0.44\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.55\textheight,keepaspectratio]{CH03_F03_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 3.3：三组件架构（英文原图）}
+\end{columns}
+\note{注意 OpenAI Agents SDK 目前主要支持 Tools，Resources 与 Prompts 须自行评估是否可用。强调「模型控制 Tools、用户控制 Resources/Prompts」这一权责边界。}
+\srcnote{cn-book/3.AI智能体的MCP操作.md §3.1.2–3.1.3}
+\end{frame}
+
+\begin{frame}{部署模式与传输方式}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item \textbf{本地}：STDIO，子进程 + 标准输入输出
+  \item \textbf{远程}：SSE，基于 HTTP 的服务端点
+  \item \textbf{混合}：多个服务器可分别本地/远程
+\end{itemize}
+\vspace{0.2em}
+{\footnotesize
+\begin{tabular}{l|l|l}
+ & STDIO & SSE\\\hline
+通信 & 进程管道 & HTTP 长连接\\
+适用 & 本地工具、开发调试 & 远程共享服务\\
+端点 & 无 URL & \code{localhost:8000/sse}
+\end{tabular}}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.52\textheight,keepaspectratio]{CH03_F06_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 3.6：部署模式（英文原图）}
+\end{columns}
+\srcnote{cn-book/3.AI智能体的MCP操作.md §3.1.4、表 3.1（§3.2.3）}
+\end{frame}
+
+\begin{frame}[fragile]{构建一个最简单的 MCP 服务器}
+{\footnotesize\color{muted}code/chapter\_03/01\_claude\_mcp\_server.py（清单 3.1）}\par\vspace{0.2em}
+\begin{verbatim}
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("Research Tools")
+
+@mcp.tool()
+def get_research_sources() -> list[str]:
+    """Provides a list of research sources."""
+    search_sources = ["Wikipedia", "Google", "YouTube"]
+    return search_sources
+\end{verbatim}
+\takeaway{\code{@mcp.tool()} 的 Docstring 就是 Agent 看到的工具说明——写好 docstring 等于写好工具提示词。}
+\note{可现场演示：把 docstring 改得含糊，观察 Agent 是否还能正确选择该工具，直观说明「Docstring 即 Prompt」。}
+\srcnote{cn-book/3.AI智能体的MCP操作.md §3.2.1、清单 3.1}
+\end{frame}
+
+\begin{frame}[fragile]{在 Agent 中通过 STDIO 接入}
+{\footnotesize\color{muted}code/chapter\_03/02\_mcp\_agent\_stdio\_server.py（清单 3.4，节选）}\par\vspace{0.2em}
+\begin{verbatim}
+SCRIPT = Path(__file__).with_name("01_claude_mcp_server.py").resolve()
+
+async with MCPServerStdio(
+    name="Research Tools",
+    params=MCPServerStdioParams(
+        command="mcp", args=["run", str(SCRIPT)],
+    ),
+) as research_server:
+    agent = Agent(
+        name="Assistant",
+        instructions="Use the research tools to perform research.",
+        mcp_servers=[research_server],
+    )
+    result = await Runner.run(agent, "Get the available research sources")
+\end{verbatim}
+\srcnote{cn-book/3.AI智能体的MCP操作.md §3.3.1、清单 3.4}
+\end{frame}
+
+\begin{frame}[fragile]{切换到 SSE：只需更换服务器参数}
+{\footnotesize\color{muted}code/chapter\_03/03\_mcp\_agent\_sse\_server.py（清单 3.6，节选）}\par\vspace{0.2em}
+\begin{verbatim}
+async with MCPServerSse(
+    name="SSE Python Server",
+    params={"url": "http://localhost:8000/sse"},
+) as research_server:
+    agent = Agent(..., mcp_servers=[research_server])
+\end{verbatim}
+\vspace{0.3em}
+\textbf{启动 SSE 服务器：}
+\begin{verbatim}
+mcp run -t sse 01_claude_mcp_server.py
+\end{verbatim}
+\takeaway{客户端代码从 STDIO 切到 SSE 只换服务器对象；协议层解耦是 MCP 的核心收益。}
+\srcnote{cn-book/3.AI智能体的MCP操作.md §3.3.2、清单 3.5–3.6}
+\end{frame}
+
+\begin{frame}{从工具到服务器：状态与共享}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item \code{05_time_travel_agent.py}：用 \code{@function_tool} 与内存 \code{_journal}
+  \item \code{06_mcp_time_travel_tracker.py}：改用 \code{@mcp.tool()} 暴露同一能力
+  \item \code{mcp.run(transport="sse")} 使服务器可被多个客户端共享
+\end{itemize}
+\vspace{0.2em}
+{\small\color{accent}注意：SSE 服务器是进程内常驻；STDIO 每次启动新子进程会重读文件。}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.52\textheight,keepaspectratio]{CH03_F14_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 3.14（英文原图）}
+\end{columns}
+\srcnote{cn-book/3.AI智能体的MCP操作.md §3.4、清单 3.8–3.11}
+\end{frame}
+
+\begin{frame}{版本适配与常见坑（培训提示）}
+\begin{warnbox}[与工具版本相关的差异]
+\begin{itemize}
+  \item 新版 Inspector 用 \code{npx @modelcontextprotocol/inspector} 无参数启动，不再用旧 \code{mcp dev}；\code{--catalog}、\code{--config} 与 ad-hoc 三者互斥
+  \item 书稿清单 3.7 文件名写作 \code{04_mcp_agent_server_files.py}，实际为 \code{04_mcp_agent_local_server_files.py}
+  \item 书稿清单 3.11 URL 有空格笔误，正确形式为 \code{http://localhost:8000/sse}
+  \item 书稿 1188 行把 \code{06_time_travel_agent_mcp_sse.py} 写作「启动服务器」，实际服务器脚本是 \code{06_mcp_time_travel_tracker.py}
+  \item 修改代码后若用 SSE，须重启服务器，否则 Agent 仍见旧工具
+\end{itemize}
+\end{warnbox}
+\note{以上差异均来自译本「译者注·版本勘误」及 code/ 实际文件核对；培训一律以实际文件名与可运行命令为准，不改动原书与 code/ 仓库。}
+\srcnote{cn-book/3.AI智能体的MCP操作.md:494,867,1164,1188,1248,1313；code/chapter\_03/}
+\end{frame}
+
+\begin{frame}{课堂练习与小结}
+\begin{block}{练习（对应实验 1）}
+\begin{enumerate}
+  \item 用 \code{FastMCP} 写一个含 2 个工具的本地服务器
+  \item 用 \code{MCPServerStdio} 在 Agent 中接入并调用
+  \item 改用 \code{mcp run -t sse} 与 \code{MCPServerSse} 复现
+  \item 用 Inspector 观察工具列表与调用参数
+\end{enumerate}
+\end{block}
+\takeaway{MCP 让「行动能力」成为可复用、可组合、可治理的标准接口。}
+\srcnote{cn-book/3.AI智能体的MCP操作.md §3.5「练习」与「总结」}
+\end{frame}

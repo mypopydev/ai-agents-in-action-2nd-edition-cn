@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "course": {
+    "id": "ai-agents-in-action-2nd",
+    "title": "AI Agent 实战 · 第二版 培训课程",
+    "subtitle": "从核心组件到生产级 Agent 系统",
+    "source_book": "AI Agents in Action, Second Edition",
+    "source_author": "Michael Lanham",
+    "publisher": "Manning Publications",
+    "license": "CC BY-NC 4.0（仅学习交流，禁商用）",
+    "audience": "具备 Python 基础、希望构建和部署 Agent 系统的开发者",
+    "figure_root": "../images",
+    "code_root": "../code",
+    "source_root": "../cn-book"
+  },
+  "parts": [
+    {"id": "part1", "num": 1, "title": "基础与核心组件"},
+    {"id": "part2", "num": 2, "title": "协议与多智能体"},
+    {"id": "part3", "num": 3, "title": "Agent 核心能力"},
+    {"id": "part4", "num": 4, "title": "部署与高级主题"}
+  ],
+  "chapters": [
+    {
+      "id": "ch01", "num": 1, "part": "part1",
+      "title": "AI Agent 的崛起",
+      "source": "1.AI智能体的崛起.md",
+      "objectives": ["区分 Agent 与 Assistant 等交互模式", "说明 MCP 的由来与价值", "掌握 Agent 的五大功能层", "理解 Flow、Orchestration 与 Collaboration 的适用边界"],
+      "figures": {"prefix": "CH01_F", "count": 14},
+      "code_dir": null, "code_files": [],
+      "slides": "slides/ch01.tex", "sample": true, "stage": 1
+    },
+    {
+      "id": "ch02", "num": 2, "part": "part1",
+      "title": "核心组件：大语言模型、Prompt 与 Agent",
+      "source": "2.核心组件.md",
+      "objectives": ["理解 LLM 的概率性令牌机制与采样参数", "用提示工程控制输出", "使用 OpenAI Agents SDK 构建最小 Agent", "通过工具与类型化输出增强 Agent"],
+      "figures": {"prefix": "CH02_F", "count": 9},
+      "code_dir": "chapter_02",
+      "code_files": ["01_first_agent.py", "03_output_types_basic.py", "04_output_types.py", "06_agent_with_tracing.py", "07_agent_with_tool.py", "08_agent_with_tools_tracing.py"],
+      "slides": "slides/ch02.tex", "sample": false, "stage": 2
+    },
+    {
+      "id": "ch03", "num": 3, "part": "part2",
+      "title": "使用 MCP 为 AI Agent 添加行动能力",
+      "source": "3.AI智能体的MCP操作.md",
+      "objectives": ["说明 MCP 的三组件与三原语", "区分 STDIO 与 SSE 传输及部署模式", "在 Agent 中接入本地与远程 MCP 服务器", "从零构建一个 MCP 服务器并连接"],
+      "figures": {"prefix": "CH03_F", "count": 15},
+      "code_dir": "chapter_03",
+      "code_files": ["01_claude_mcp_server.py", "02_mcp_agent_stdio_server.py", "03_mcp_agent_sse_server.py", "04_mcp_agent_local_server_files.py", "05_time_travel_agent.py", "06_mcp_time_travel_tracker.py"],
+      "slides": "slides/ch03.tex", "sample": true, "stage": 1
+    },
+    {
+      "id": "ch04", "num": 4, "part": "part2",
+      "title": "构建多智能体（Multi-Agent）系统架构",
+      "source": "4.架构与构建多智能体系统.md",
+      "objectives": ["设计多智能体的决策、通信与协调策略", "实现 Agent-to-Agent Flow 与 Handoff", "配置输入/输出 Guardrail", "可视化并监控协作流程"],
+      "figures": {"prefix": "CH04_F", "count": 10},
+      "code_dir": "chapter_04",
+      "code_files": ["02_agent_to_agent_workflow.py", "04_agent_to_agent_handoffs.py", "05_visualizing_agent_flows.py", "07_input_output_guardrails.py", "08_agent_guardrails.py"],
+      "slides": "slides/ch04.tex", "sample": false, "stage": 2
+    },
+    {
+      "id": "ch05", "num": 5, "part": "part3",
+      "title": "Agent 推理与规划",
+      "source": "5.智能体推理与规划.md",
+      "objectives": ["区分 CoT、ReAct、ToT 与 Reflexion", "为任务匹配推理模式", "使用 Sequential Thinking MCP Server 分析轨迹"],
+      "figures": {"prefix": "CH05_F", "count": 6},
+      "code_dir": "chapter_05",
+      "code_files": ["02_CoT_agent.py", "02_ReAct_agent.py", "03_ToT_agents.py", "03_reflexion_agents.py", "04_sequential_thinking_agent.py"],
+      "slides": "slides/ch05.tex", "sample": false, "stage": 3
+    },
+    {
+      "id": "ch06", "num": 6, "part": "part3",
+      "title": "为 Agent 构建记忆与知识：RAG 实践",
+      "source": "6.为智能体处理记忆与知识RAG.md",
+      "objectives": ["说明语义搜索与向量相似度", "用 Chroma DB 构建向量 RAG", "区分混合搜索与混合记忆", "管理记忆的生命周期与遗忘"],
+      "figures": {"prefix": "CH06_F", "count": 12},
+      "code_dir": "chapter_06",
+      "code_files": ["document_vector_similarity.py", "document_vector_database.py", "document_query_chromadb.py", "02_RAG_agent_vector.py", "02_RAG_agent_hybrid.py", "04_hybrid_memory_agent.py"],
+      "slides": "slides/ch06.tex", "sample": false, "stage": 3
+    },
+    {
+      "id": "ch07", "num": 7, "part": "part3",
+      "title": "构建健壮的 Agent：评估与反馈",
+      "source": "7.通过评估与反馈构建稳健的智能体.md",
+      "objectives": ["实践测试驱动的 Agent 开发（TDAD）", "构建评分量表与批评 Agent", "用 Phoenix 追踪与标注评估结果"],
+      "figures": {"prefix": "CH07_F", "count": 12},
+      "code_dir": "chapter_07",
+      "code_files": ["01_RAG_agent.py", "05_RAG_grounding_agent.py", "08_image_vision_critic_agents.py", "09_arize_phoenix_tracing.py"],
+      "slides": "slides/ch07.tex", "sample": false, "stage": 3
+    },
+    {
+      "id": "ch08", "num": 8, "part": "part4",
+      "title": "部署 Agent 和 Agent 系统",
+      "source": "8.部署智能体与智能体系统.md",
+      "objectives": ["选择消费策略与 API 托管方式", "用 Docker 容器化 Agent 服务", "保障幂等、可观测与可靠性", "落实安全治理与注入防御"],
+      "figures": {"prefix": "CH08_F", "count": 9},
+      "code_dir": "chapter_08",
+      "code_files": ["02_app.py", "06_idempotent_key_example.py", "Dockerfile", "README_DOCKER.md"],
+      "slides": "slides/ch08.tex", "sample": false, "stage": 3
+    },
+    {
+      "id": "ch09", "num": 9, "part": "part4",
+      "title": "理解 Agentic Loop（Agent 循环）",
+      "source": "9.理解智能体循环.md",
+      "objectives": ["区分内部、任务与元三层循环", "设计状态、终止门与预算", "分析编排循环与协作循环"],
+      "figures": {"prefix": "CH09_F", "count": 7},
+      "code_dir": "chapter_09",
+      "code_files": ["01_research_state_plan.py", "04_deep_research_loop.py", "08_orchestrator_loop.py", "09_collaboration_loop.py"],
+      "slides": "slides/ch09.tex", "sample": false, "stage": 4
+    },
+    {
+      "id": "ch10", "num": 10, "part": "part4",
+      "title": "探索能够思考、监控和自适应的认知 Agent",
+      "source": "10.探索会思考、监控和适应的认知智能体.md",
+      "objectives": ["区分认知与元认知", "识别 Agent 的失败模式", "实现置信度门控、停滞检测与知识边界"],
+      "figures": {"prefix": "CH10_F", "count": 8},
+      "code_dir": "chapter_10",
+      "code_files": ["01_cognitive_workspace.py", "08_cognitive_loop.py", "10_confidence_gate.py", "11_stagnation_detector.py", "12_boundary_awareness.py"],
+      "slides": "slides/ch10.tex", "sample": false, "stage": 4
+    },
+    {
+      "id": "ch11", "num": 11, "part": "part4",
+      "title": "构建 Agent 系统的技巧（Tips for building agentic systems）",
+      "source": "11.构建智能体系统的实用技巧.md",
+      "objectives": ["按五大功能层归纳工程技巧", "复盘客户支持、RAG 与深度研究三类参考架构", "完成综合项目设计与评审"],
+      "figures": {"prefix": "CH11_F", "count": 5},
+      "code_dir": "chapter_11",
+      "code_files": ["01_core_persona_tips.py", "02_tool_action_tips.py", "03_reasoning_planning_tips.py", "07_rag_agent_tips.py", "08_deep_research_agent_tips.py"],
+      "slides": "slides/ch11.tex", "sample": false, "stage": 4
+    }
+  ],
+  "appendices": [
+    {"id": "appa", "title": "附录 A 设置示例代码仓库", "source": "附录A-设置示例代码仓库.md"},
+    {"id": "appb", "title": "附录 B 为本地 MCP 服务器设置 Node.js", "source": "附录B-为本地MCP服务器设置Node.js.md"}
+  ],
+  "extensions": [
+    {"id": "ch12", "title": "A2A 延伸内容（非正文 11 章）", "code_dir": "chapter_12"}
+  ],
+  "labs": [
+    {"id": "lab00", "title": "环境准备与自检", "chapter": null, "stage": 1, "file": "labs/lab00.tex", "online": false},
+    {"id": "lab01", "title": "构建并连接本地 MCP 服务器", "chapter": 3, "stage": 1, "file": "labs/lab01.tex", "online": true},
+    {"id": "lab02", "title": "最小 Agent 与工具调用", "chapter": 2, "stage": 2, "file": "labs/lab02.tex", "online": true},
+    {"id": "lab03", "title": "多智能体协作与护栏", "chapter": 4, "stage": 2, "file": "labs/lab03.tex", "online": true},
+    {"id": "lab04", "title": "推理模式对比", "chapter": 5, "stage": 3, "file": "labs/lab04.tex", "online": true},
+    {"id": "lab05", "title": "向量 RAG 与混合记忆", "chapter": 6, "stage": 3, "file": "labs/lab05.tex", "online": true},
+    {"id": "lab06", "title": "TDAD 评估闭环", "chapter": 7, "stage": 3, "file": "labs/lab06.tex", "online": true},
+    {"id": "lab07", "title": "Agent 服务化与部署检查", "chapter": 8, "stage": 3, "file": "labs/lab07.tex", "online": true},
+    {"id": "lab08", "title": "综合项目设计与评审", "chapter": 11, "stage": 4, "file": "labs/lab08.tex", "online": true},
+    {"id": "capstone", "title": "综合项目任务书与评审量表", "chapter": 11, "stage": 4, "file": "labs/capstone.tex", "online": false}
+  ]
+}

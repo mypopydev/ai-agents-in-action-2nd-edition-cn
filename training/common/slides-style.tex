@@ -1,0 +1,85 @@
+% ============ 培训课件 Beamer 主题（16:9，中文） ============
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\definecolor{brand}{HTML}{1F4E79}
+\definecolor{brandlight}{HTML}{E8EFF6}
+\definecolor{accent}{HTML}{B4472A}
+\definecolor{codebg}{HTML}{F3F4F6}
+\definecolor{muted}{HTML}{5A636E}
+
+\setbeamercolor{structure}{fg=brand}
+\setbeamercolor{frametitle}{fg=white,bg=brand}
+\setbeamercolor{alerted text}{fg=accent}
+\setbeamercolor{block title}{fg=white,bg=brand}
+\setbeamercolor{block body}{bg=brandlight}
+\setbeamercolor{footline}{fg=muted}
+\setbeamerfont{frametitle}{size=\Large}
+\setbeamerfont{title}{size=\LARGE}
+\setbeamerfont{subtitle}{size=\large}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=1.1em,dp=0.6em,leftskip=0.6em]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \hfill\begin{minipage}[t]{0.98\paperwidth}
+    \vspace{0.2em}
+    \color{muted}\footnotesize
+    AI Agent 实战 · 第二版　培训课程 \hfill \insertframenumber/\inserttotalframenumber
+  \end{minipage}\vspace{0.3em}
+}
+
+% 代码块底色
+\fvset{ bgcolor=codebg, frame=single, framerule=0.4pt, rulecolor=\color{brandlight!80!black} }
+
+% 封面
+\newcommand{\titleframe}[2]{%
+  \begin{frame}[plain]
+    \vfill
+    \begin{beamercolorbox}[wd=\paperwidth,leftskip=1.2em,sep=0.6em]{}
+      {\usebeamerfont{title}\color{brand}\bfseries #1}\par
+      \vspace{0.6em}
+      {\usebeamerfont{subtitle}\color{muted}#2}\par
+      \vspace{1.2em}
+      {\color{accent}\footnotesize 基于 Michael Lanham《AI Agents in Action, Second Edition》中文译本改编\\
+       仅用于非商业学习交流 · CC BY-NC 4.0}
+    \end{beamercolorbox}
+    \vfill
+  \end{frame}
+}
+
+% 章节过渡页
+\newcommand{\sectionframe}[2]{%
+  \begin{frame}[plain]
+    \vfill
+    \begin{beamercolorbox}[wd=\paperwidth,leftskip=1.2em,sep=0.6em]{}
+      {\color{accent}\large 第 #1 章}\par
+      \vspace{0.4em}
+      {\usebeamerfont{title}\color{brand}\bfseries #2}
+    \end{beamercolorbox}
+    \vfill
+  \end{frame}
+}
+
+% 页底要点条
+\newcommand{\takeaway}[1]{%
+  \vspace{0.4em}
+  \begin{beamercolorbox}[wd=\textwidth,leftskip=0.8em,sep=0.4em]{block body}
+    \color{brand}\small\textbf{要点：}#1
+  \end{beamercolorbox}
+}
+
+% 学习目标
+\newcommand{\objectives}[1]{%
+  \begin{block}{学习目标}
+    #1
+  \end{block}
+}
+
+% 提示/警告框（课件版）
+\usepackage{tcolorbox}
+\newtcolorbox{warnbox}[1][注意]{colback=accent!8,colframe=accent,title=#1,fonttitle=\bfseries,fontupper=\small}
+\newtcolorbox{notebox}[1][提示]{colback=brandlight,colframe=brand,title=#1,fonttitle=\bfseries,fontupper=\small}

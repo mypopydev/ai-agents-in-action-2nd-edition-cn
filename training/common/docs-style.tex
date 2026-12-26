@@ -1,0 +1,25 @@
+% ============ 培训文档（实验手册 / 议程）公共样式 ============
+\usepackage{geometry}
+\geometry{a4paper,margin=2.2cm}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small AI Agent 实战 · 第二版　培训课程}
+\fancyhead[R]{\small\leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\definecolor{brand}{HTML}{1F4E79}
+\definecolor{accent}{HTML}{B4472A}
+\definecolor{brandlight}{HTML}{E8EFF6}
+\definecolor{codebg}{HTML}{F3F4F6}
+\definecolor{muted}{HTML}{5A636E}
+
+\newtcolorbox{notebox}[1][提示]{breakable,colback=brandlight,colframe=brand,title=#1,fonttitle=\bfseries}
+\newtcolorbox{warnbox}[1][注意]{breakable,colback=accent!8,colframe=accent,title=#1,fonttitle=\bfseries}
+
+% 实验步骤里的固定宽度路径/命令
+\newcommand{\cmd}[1]{\texttt{#1}}
+
+\fvset{ bgcolor=codebg, frame=single, framerule=0.4pt, rulecolor=\color{brandlight!80!black} }

@@ -1,0 +1,108 @@
+% ============ 第 8 章 部署 Agent 和 Agent 系统 ============
+\sectionframe{8}{部署 Agent 和 Agent 系统}
+
+\begin{frame}{学习目标}
+\objectives{
+\begin{itemize}
+  \item 选择消费策略与 API 托管方式
+  \item 用 Docker 容器化并编排 Agent 服务
+  \item 保障幂等、可观测与可靠性
+  \item 落实安全治理与注入防御
+\end{itemize}
+}
+\note{本章把前七章的能力推向生产。强调部署不只是「跑起来」，还包括幂等、状态、成本、安全与治理；安全部分请结合企业实际合规要求讨论。}
+\end{frame}
+
+\begin{frame}{消费 Agent 的策略}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item \textbf{语音嵌入}：实时语音 Agent 嵌入 Web 应用
+  \item \textbf{API 托管}：以服务接口对外提供能力
+  \item \textbf{Web 调用}：前端页面调用 Agent 服务
+  \item 按延迟、交互形态与集成成本选型
+\end{itemize}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH08_F01_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 8.1：消费策略（英文原图）}
+\end{columns}
+\srcnote{cn-book/8.部署智能体与智能体系统.md §8.1}
+\end{frame}
+
+\begin{frame}[fragile]{FastAPI 服务化}
+{\footnotesize\color{muted}code/chapter\_08/02\_app.py（节选）}\par\vspace{0.2em}
+\begin{verbatim}
+from fastapi import FastAPI
+from agents import Agent, Runner
+
+app = FastAPI()
+
+@app.post("/generate")
+async def generate(request: PromptRequest):
+    result = await Runner.run(agent, request.prompt)
+    return {"result": result.final_output}
+\end{verbatim}
+\takeaway{把 Agent 包成标准 API，便于鉴权、限流、监控与复用。}
+\note{示例为教学节选；实际脚本 02\_app.py 包含图像生成工具与风格配置，可引导学员阅读完整文件。}
+\srcnote{cn-book/8.部署智能体与智能体系统.md §8.1.3}
+\end{frame}
+
+\begin{frame}[fragile]{Docker 容器化}
+{\footnotesize\color{muted}code/chapter\_08/Dockerfile（节选）}\par\vspace{0.2em}
+\begin{verbatim}
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8000
+WORKDIR /app
+COPY requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+COPY . /app
+EXPOSE ${PORT}
+CMD ["sh", "-c", "uvicorn 02_app:app --host 0.0.0.0 --port ${PORT}"]
+\end{verbatim}
+\takeaway{容器化固定运行环境；密钥与配置应通过环境变量外部化，而非打进镜像。}
+\srcnote{cn-book/8.部署智能体与智能体系统.md §8.2；code/chapter\_08/README\_DOCKER.md}
+\end{frame}
+
+\begin{frame}{高级部署：运行时、状态与可靠性}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item \textbf{运行时}：边缘、API 或事件驱动
+  \item \textbf{拓扑}：按协作模式选多智能体结构
+  \item \textbf{状态与幂等}：重试不产生重复副作用
+  \item \textbf{可观测与成本}：追踪、预算与限流
+\end{itemize}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH08_F09_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 8.9：多智能体拓扑（英文原图）}
+\end{columns}
+\srcnote{cn-book/8.部署智能体与智能体系统.md §8.3}
+\end{frame}
+
+\begin{frame}{安全与治理}
+\begin{notebox}[生产红线]
+\begin{itemize}
+  \item \textbf{威胁建模}：识别越权、数据泄露与滥用路径
+  \item \textbf{身份与密钥}：最小权限，密钥不入库不进镜像
+  \item \textbf{沙箱}：限制工具与代码执行边界
+  \item \textbf{注入防御}：把外部内容视为不可信数据
+  \item \textbf{策略治理}：审计、审批与人工审核节点
+\end{itemize}
+\end{notebox}
+\srcnote{cn-book/8.部署智能体与智能体系统.md §8.4}
+\end{frame}
+
+\begin{frame}{课堂练习与小结}
+\begin{block}{练习（对应实验 7）}
+\begin{enumerate}
+  \item 阅读 \code{02_app.py}，找出 API 入口与工具配置
+  \item 阅读 \code{Dockerfile} 与 \code{README_DOCKER.md}，列出须外部化的配置项
+  \item 阅读 \code{06_idempotent_key_example.py}，说明幂等键如何防止重复副作用
+  \item 为第 1 章画的五层能力图补上部署与安全边界
+\end{enumerate}
+\end{block}
+\takeaway{部署 = 服务化 + 容器化 + 可靠性 + 安全治理，缺一不可。}
+\srcnote{cn-book/8.部署智能体与智能体系统.md §8.5「练习」与「总结」}
+\end{frame}

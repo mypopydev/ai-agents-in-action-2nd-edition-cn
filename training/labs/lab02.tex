@@ -1,0 +1,75 @@
+% ============ 实验 2：最小 Agent 与工具调用 ============
+\chapter{实验 2：最小 Agent 与工具调用}
+
+\begin{notebox}[实验目标]
+\begin{itemize}
+  \item 运行最小 Agent，观察概率性输出
+  \item 用 \code{model_settings} 调整采样参数
+  \item 用 \code{output_type} 约束类型化输出
+  \item 添加 \code{@function_tool} 工具并在追踪中确认调用
+\end{itemize}
+\end{notebox}
+
+\section{先修与目录}
+
+完成实验 0；所有命令在 \code{code/chapter_02/} 下执行。本实验的四个脚本均需 API Key；无 Key 时完成静态检查（步骤 1）并对照书稿记录预期输出。
+
+\section{步骤 1：运行最小 Agent（可离线静态检查）}
+
+\begin{verbatim}
+cd code/chapter_02
+python3 -m py_compile 01_first_agent.py
+python3 01_first_agent.py            # 需 API Key
+\end{verbatim}
+
+阅读 \code{01_first_agent.py} 的 \code{instructions}：它定义了角色、任务与「5 个不超过 5 个词的步骤」的约束。连续运行多次，观察输出是否完全一致。
+
+\section{步骤 2：调整模型参数}
+
+打开 \code{02_setting_agent_model_parameters.py}，将 \code{temperature} 分别设为 0 与 1，比较输出的稳定性与多样性。
+
+\begin{notebox}[判断标准]
+抽取与规划类任务通常偏好低温度；需要发散创意时才提高温度。记录你在本机观察到的差异，而非只记参数值。
+\end{notebox}
+
+\section{步骤 3：用 Pydantic 约束输出}
+
+\begin{verbatim}
+python3 03_output_types_basic.py
+python3 04_output_types.py           # 更完整的输出类型
+\end{verbatim}
+
+\code{03_output_types_basic.py} 定义 \code{ResearchPlanModel(BaseModel)}，通过 \code{output_type} 传给 \code{Agent}。观察 \code{result.final_output} 从自由文本变为结构化对象。
+\begin{warnbox}[常见错误]
+若输出校验失败，先检查 \code{05_output_types_fixed.py} 如何修正字段类型或 \code{ConfigDict(extra='forbid')}；不要直接删除类型约束来绕过报错。
+\end{warnbox}
+
+\section{步骤 4：添加工具与追踪}
+
+\begin{verbatim}
+python3 07_agent_with_tool.py
+python3 08_agent_with_tools_tracing.py
+\end{verbatim}
+
+\code{07_agent_with_tool.py} 用 \code{@function_tool} 定义 \code{get_research_sources()}，再通过 \code{tools} 参数交给 Agent。注意：\textbf{docstring 就是工具说明}。
+\begin{warnbox}[常见错误]
+若 Agent 未调用工具，检查 \code{instructions} 是否明确要求先调用 \code{get_research_sources()}，以及 docstring 是否清晰描述了用途。
+\end{warnbox}
+
+\section{步骤 5：扩展练习}
+
+\begin{enumerate}
+  \item 给 \code{get_research_sources()} 增加一个参数（如 \code{topic: str}），观察输入 Schema 如何变化
+  \item 故意把 docstring 写空，比较工具选择是否正确
+  \item 在 08 脚本的追踪输出中找出工具调用步骤与耗时
+\end{enumerate}
+
+\section{检查点与预期结果}
+
+\begin{itemize}
+  \item 能用 \code{output_type} 得到结构化对象，且字段符合 \code{BaseModel} 定义
+  \item 能在追踪中看到 \code{get_research_sources} 被调用
+  \item 离线学习者至少完成步骤 1 与步骤 3 的代码阅读，并记录未运行的在线步骤及原因
+\end{itemize}
+
+\srcnote{对应 cn-book/2.核心组件.md §2.3–2.5；code/chapter\_02/ 实际文件名}

@@ -1,0 +1,64 @@
+% ============ 实验 4：推理模式对比 ============
+\chapter{实验 4：推理模式对比}
+
+\begin{notebox}[实验目标]
+\begin{itemize}
+  \item 对比 CoT 与 ReAct 的执行轨迹
+  \item 观察 ToT 与 Reflexion 的分支/反思开销
+  \item 使用 Sequential Thinking MCP Server 分析分步推理
+\end{itemize}
+\end{notebox}
+
+\section{先修与目录}
+
+完成实验 0、2；所有命令在 \code{code/chapter_05/} 下执行。本实验需要 API Key；无 Key 时完成步骤 1 的静态阅读并记录预期轨迹。
+
+\section{步骤 1：阅读推理模式脚本（可离线）}
+
+\begin{verbatim}
+cd code/chapter_05
+python3 -m py_compile 02_CoT_agent.py 02_ReAct_agent.py
+\end{verbatim}
+
+对照 \code{02_CoT_agent.py} 与 \code{02_ReAct_agent.py}：后者多了 \code{@function_tool} 工具与「先思考→调用→反思」的指令。在纸面写出两者的循环差异。
+
+\section{步骤 2：运行 CoT 与 ReAct（需 API Key）}
+
+\begin{verbatim}
+python3 02_CoT_agent.py
+python3 02_ReAct_agent.py
+\end{verbatim}
+
+记录两者对同一时间旅行问题的答案与中间步骤，重点看 ReAct 是否调用了 \code{travel_back}、\code{travel_forward}。
+
+\section{步骤 3：ToT 与 Reflexion（需 API Key）}
+
+\begin{verbatim}
+python3 03_ToT_agents.py
+python3 03_reflexion_agents.py
+\end{verbatim}
+
+\begin{warnbox}[文件名差异]
+书稿清单写作 \code{03_relexion_agents.py}，实际文件名为 \code{03_reflexion_agents.py}；以实际文件名为准。
+\end{warnbox}
+
+比较两者相对 ReAct 多出的 Token 消耗与迭代次数，并判断收益是否值得。
+
+\section{步骤 4：Sequential Thinking（需 API Key 与 MCP）}
+
+\begin{verbatim}
+python3 04_sequential_thinking_agent.py
+python3 04_time_travel_agent.py
+\end{verbatim}
+
+观察结构化推理步骤如何输出，以及「时间旅行」能否回看并修正中间步骤。
+
+\section{检查点与预期结果}
+
+\begin{itemize}
+  \item 能用一句话说清 CoT、ReAct、ToT、Reflexion 的差别
+  \item 能举例说明什么任务适合简单推理、什么任务值得多分支
+  \item 离线学习者至少完成步骤 1 并记录未运行的在线步骤及原因
+\end{itemize}
+
+\srcnote{对应 cn-book/5.智能体推理与规划.md §5.1–5.5；code/chapter\_05/ 实际文件名}

@@ -1,0 +1,91 @@
+% ============ 第 10 章 探索能够思考、监控和自适应的认知 Agent ============
+\sectionframe{10}{探索能够思考、监控和自适应的认知 Agent}
+
+\begin{frame}{学习目标}
+\objectives{
+\begin{itemize}
+  \item 区分认知与元认知，识别五种失败模式
+  \item 说明认知工作空间与主要模块
+  \item 实现置信度门控、停滞检测与知识边界
+\end{itemize}
+}
+\note{本章是进阶选修，建议按需讲授。核心不是「更神秘的架构」，而是把监控与自适应显式化：工作空间保存状态，注意力信号触发策略切换。}
+\end{frame}
+
+\begin{frame}{为什么需要认知与元认知}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item 有能力不等于会用能力：五种失败模式
+  \item \textbf{认知}：感知、规划、执行、评估
+  \item \textbf{元认知}：监控认知过程本身并自适应
+  \item 关键问题：何时换策略、何时承认不知道
+\end{itemize}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH10_F01_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 10.1：五种失败模式（英文原图）}
+\end{columns}
+\srcnote{cn-book/10.探索会思考、监控和适应的认知智能体.md §10.1}
+\end{frame}
+
+\begin{frame}{认知架构与工作空间}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item 工作空间：集中保存查询、发现、置信度与信号
+  \item 模块：感知、规划、执行、评估、注意力、记忆
+  \item \code{01_cognitive_workspace.py} 定义状态结构
+  \item \code{08_cognitive_loop.py} 串联完整认知循环
+\end{itemize}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH10_F04_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 10.4：架构概览（英文原图）}
+\end{columns}
+\srcnote{cn-book/10.探索会思考、监控和适应的认知智能体.md §10.2}
+\end{frame}
+
+\begin{frame}[fragile]{注意力信号与置信度门控}
+{\footnotesize\color{muted}code/chapter\_10/10\_confidence\_gate.py（节选）}\par\vspace{0.2em}
+\begin{verbatim}
+class AttentionSignal(str, Enum):
+    NONE = "none"
+    LOW_CONFIDENCE = "low_confidence"
+    STAGNATION = "stagnation"
+    CONTRADICTION = "contradiction"
+    KNOWLEDGE_GAP = "knowledge_gap"
+    TASK_COMPLETE = "task_complete"
+\end{verbatim}
+\takeaway{把「我不确定」「卡住了」变成可计算的信号，Agent 才能自适应。}
+\srcnote{cn-book/10.探索会思考、监控和适应的认知智能体.md §10.2.7、§10.3.4}
+\end{frame}
+
+\begin{frame}{停滞检测、知识边界与演练}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{description}
+  \item[置信度门控] 低置信度时换策略或求助
+  \item[停滞检测] \code{11_stagnation_detector.py} 识别无进展循环
+  \item[知识边界] \code{12_boundary_awareness.py} 承认不知道
+  \item[演练] 在受控任务上先验证认知策略
+\end{description}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH10_F08_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 10.8：认知循环（英文原图）}
+\end{columns}
+\srcnote{cn-book/10.探索会思考、监控和适应的认知智能体.md §10.3}
+\end{frame}
+
+\begin{frame}{课堂练习与小结}
+\begin{block}{练习（研讨）}
+\begin{enumerate}
+  \item 阅读 \code{10_confidence_gate.py}，说明每种信号触发什么动作
+  \item 阅读 \code{11_stagnation_detector.py} 与 \code{12_boundary_awareness.py}
+  \item 讨论：你的场景中最常见哪一种失败模式？如何用信号捕捉它？
+\end{enumerate}
+\end{block}
+\takeaway{认知 Agent 的成熟度，体现在它「知道自己不知道」并主动调整。}
+\srcnote{cn-book/10.探索会思考、监控和适应的认知智能体.md §10.4–10.5}
+\end{frame}

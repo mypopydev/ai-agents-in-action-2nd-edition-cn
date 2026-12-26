@@ -1,0 +1,58 @@
+% ============ 培训议程草案 ============
+\title{AI Agent 实战 · 第二版 培训议程}
+\author{基于 Michael Lanham《AI Agents in Action, Second Edition》中文译本改编}
+\date{草案 · 阶段 1}
+
+\maketitle
+
+\begin{notebox}[课程定位]
+面向具备 Python 基础、希望构建并部署 Agent 系统的开发者。课程沿「概念 → 核心组件 → MCP → 多智能体 → 核心能力 → 部署与高级主题」的技能依赖链展开，共 11 章、9 个实验。仅用于非商业学习交流（CC BY-NC 4.0）。
+\end{notebox}
+
+\section{先修要求与环境}
+
+\begin{itemize}
+  \item Python 3.11+，熟悉虚拟环境与命令行
+  \item 实验 0 完成环境自检；API Key 用于在线实验，Node.js 用于 \code{npx} 标准 MCP 服务器
+  \item 无 API Key 者可完成静态检查、MCP 服务器独立启动与 Inspector 浏览
+\end{itemize}
+
+\section{课程模块与实验对应}
+
+\begin{center}
+\begin{tabular}{p{1.2cm}p{5.2cm}p{4.6cm}}
+\hline
+章 & 模块 & 对应实验\\\hline
+1 & AI Agent 的崛起：五大功能层 & 练习：五层能力图\\
+2 & 核心组件：LLM、Prompt、Agents SDK & 实验 2：最小 Agent 与工具\\
+3 & 使用 MCP 为 Agent 添加行动能力 & 实验 1：构建并连接本地 MCP 服务器\\
+4 & 多智能体架构：Handoff 与 Guardrail & 实验 3：多智能体协作与护栏\\
+5 & Agent 推理与规划 & 实验 4：推理模式对比\\
+6 & 记忆与知识：RAG 实践 & 实验 5：向量 RAG 与混合记忆\\
+7 & 评估与反馈：TDAD 与 Phoenix & 实验 6：TDAD 评估闭环\\
+8 & 部署 Agent 与 Agent 系统 & 实验 7：服务化与部署检查\\
+9 & 理解 Agentic Loop & 研讨：三层循环分析\\
+10 & 认知 Agent 与元认知 & 研讨：失败模式与门控\\
+11 & 构建 Agent 系统的技巧 & 实验 8：综合项目设计与评审\\
+\hline
+\end{tabular}
+\end{center}
+
+\section{建议日程（两天版草案）}
+
+\begin{description}
+  \item[第 1 天上午] 实验 0 环境自检；第 1 章概念与五层能力图；第 2 章核心组件
+  \item[第 1 天下午] 第 3 章 MCP 与实验 1；第 4 章多智能体架构
+  \item[第 2 天上午] 第 5–7 章推理、RAG、评估与对应实验
+  \item[第 2 天下午] 第 8–11 章部署、循环、认知与综合项目评审
+\end{description}
+
+\section{交付物清单}
+
+\begin{itemize}
+  \item 全书培训课件（\code{slides-full.pdf}）与逐章课件（\code{slides-ch01.pdf}–\code{slides-ch11.pdf}）
+  \item 实验手册（\code{lab00.pdf}–\code{lab08.pdf}）与综合项目任务书（\code{capstone.pdf}）
+  \item 本议程（\code{agenda.pdf}）与讲师备注版（\code{instructor.pdf}）
+\end{itemize}
+
+\srcnote{training/course.json；cn-book/ 11 章；README.md:44–69}

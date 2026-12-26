@@ -1,0 +1,115 @@
+% ============ 第 7 章 构建健壮的 Agent：评估与反馈 ============
+\sectionframe{7}{构建健壮的 Agent：评估与反馈}
+
+\begin{frame}{学习目标}
+\objectives{
+\begin{itemize}
+  \item 实践测试驱动的 Agent 开发（TDAD）
+  \item 构建评分量表、事实依据校验与批评 Agent
+  \item 用 Phoenix 追踪、实验与标注形成评估闭环
+\end{itemize}
+}
+\note{本章对应「评估与反馈」层，也是让 Agent 从演示走向生产的关键。术语遵循 docs/术语表.md：Grounding 统一「事实依据校验」，rubric 用「评分量表」，critic 用「批评 Agent」。}
+\end{frame}
+
+\begin{frame}{为什么需要评估}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item 概率性输出使「看起来对」不等于「真的对」
+  \item 没有基准就无法判断改动是变好还是变坏
+  \item 评估把主观感受转为可重复的检查
+  \item 反馈驱动迭代，而不是凭直觉调提示词
+\end{itemize}
+\takeaway{先有测试与指标，再谈优化——这是 TDAD 的核心主张。}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH07_F01_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 7.1：评估与反馈（英文原图）}
+\end{columns}
+\srcnote{cn-book/7.通过评估与反馈构建稳健的智能体.md §7.1}
+\end{frame}
+
+\begin{frame}{测试驱动的 Agent 开发（TDAD）}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{enumerate}
+  \item 先写基准问题与期望答案（\code{_benchmarks}）
+  \item 实现最小 Agent（\code{01_RAG_agent.py}）
+  \item 运行评估，定位失败样本
+  \item 针对失败重构，再跑同一基准
+\end{enumerate}
+\takeaway{用同一组基准反复验证，避免「修好一个、弄坏三个」。}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH07_F03_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 7.3：TDAD 实践（英文原图）}
+\end{columns}
+\srcnote{cn-book/7.通过评估与反馈构建稳健的智能体.md §7.2}
+\end{frame}
+
+\begin{frame}[fragile]{基准与检索工具（代码导读）}
+{\footnotesize\color{muted}code/chapter\_07/01\_RAG\_agent.py（节选）}\par\vspace{0.2em}
+\begin{verbatim}
+_benchmarks = [
+    {"q": "Nebula Forge engine spins what?", "a": "antimatter"},
+    {"q": "Solaris Glacier releases luminescent what?", "a": "icefire"},
+]
+
+@function_tool
+def search_knowledge(query: str) -> dict:
+    """Search the knowledge database for relevant facts."""
+    matches = [doc for doc in _special_knowledge_db
+               if query.lower() in doc.lower()]
+    return {"matches": matches}
+\end{verbatim}
+\srcnote{cn-book/7.通过评估与反馈构建稳健的智能体.md §7.2.1}
+\end{frame}
+
+\begin{frame}{事实依据校验、批评与评估 Agent}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{description}
+  \item[事实依据校验] 检查回答是否有知识库依据
+  \item[评分量表] 以明确标准量化输出质量
+  \item[批评 Agent] 独立评审另一个 Agent 的输出
+  \item[护栏] 阻断不符合事实依据的结果
+\end{description}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH07_F05_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 7.5：事实依据校验（英文原图）}
+\end{columns}
+\srcnote{cn-book/7.通过评估与反馈构建稳健的智能体.md §7.3；术语见 docs/术语表.md}
+\end{frame}
+
+\begin{frame}{Phoenix：追踪、实验与标注}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item \code{09_arize_phoenix_tracing.py}：连接与追踪
+  \item \code{10_arize_phoenix_metadata.py}：附加元数据与会话
+  \item 用评估器批量跑实验，比较不同版本
+  \item 通过 Annotation 提供人工反馈
+\end{itemize}
+\takeaway{追踪让每一步可观测，实验让改动可比较，标注让反馈可沉淀。}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH07_F09_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 7.9：Phoenix 实验（英文原图）}
+\end{columns}
+\srcnote{cn-book/7.通过评估与反馈构建稳健的智能体.md §7.4}
+\end{frame}
+
+\begin{frame}{课堂练习与小结}
+\begin{block}{练习（对应实验 6）}
+\begin{enumerate}
+  \item 运行 \code{01_RAG_agent.py} 的基准，记录通过率
+  \item 比较 \code{05_RAG_grounding_agent.py} 与 \code{06_RAG_grounding_with_guardrails.py}
+  \item 阅读 \code{08_image_vision_critic_agents.py}，找出批评 Agent 的评分维度
+  \item （可选）连接 Phoenix，观察一次完整追踪
+\end{enumerate}
+\end{block}
+\takeaway{评估与反馈把「五大功能层」闭合成可持续改进的系统。}
+\srcnote{cn-book/7.通过评估与反馈构建稳健的智能体.md §7.5「练习」与「总结」}
+\end{frame}

@@ -1,0 +1,84 @@
+% ============ 实验 1：构建并连接本地 MCP 服务器 ============
+\chapter{实验 1：构建并连接本地 MCP 服务器}
+
+\begin{notebox}[实验目标]
+\begin{itemize}
+  \item 用 \code{FastMCP} 编写一个含 2 个工具的本地 MCP 服务器
+  \item 用 \code{MCPServerStdio} 在 Agent 中接入并调用
+  \item 用 \code{MCPServerSse} 复现远程传输方式
+  \item 使用 MCP Inspector 观察工具发现与调用
+\end{itemize}
+\end{notebox}
+
+\section{先修与目录}
+
+完成实验 0；所有命令在 \code{code/chapter_03/} 下执行。涉及模型调用的步骤需 API Key；无 Key 时执行到「步骤 3」并用 Inspector 验证工具列表。
+
+\section{步骤 1：阅读并运行参考服务器}
+
+\code{01_claude_mcp_server.py} 定义了 \code{FastMCP("Research Tools")} 与 \code{get_research_sources()}。先看代码，再确认工具签名与 docstring 如何共同决定 Agent 能否正确调用。
+
+\begin{verbatim}
+cd code/chapter_03
+python3 -m py_compile 01_claude_mcp_server.py
+\end{verbatim}
+
+\section{步骤 2：用 STDIO 接入 Agent}
+
+\begin{verbatim}
+python3 02_mcp_agent_stdio_server.py
+\end{verbatim}
+
+\cmd{02\_mcp\_agent\_stdio\_server.py} 通过 \cmd{MCPServerStdioParams(command="mcp", args=["run", str(SCRIPT)])} 启动服务器子进程。
+\begin{warnbox}[常见错误]
+若报「找不到 \code{mcp} 命令」，确认虚拟环境已激活且 \code{mcp[cli]} 已安装；\code{SCRIPT} 使用绝对路径，勿从其他目录直接运行脚本。
+\end{warnbox}
+
+\section{步骤 3：用 Inspector 观察工具（可离线）}
+
+\begin{verbatim}
+npx @modelcontextprotocol/inspector
+\end{verbatim}
+
+在打开的界面中选择 STDIO，填写运行命令为 \code{mcp run 01_claude_mcp_server.py}（参数用绝对路径），连接后在 Tools 页查看工具名、描述与输入 Schema，并手动触发一次调用。
+
+\begin{notebox}[版本适配（对应译本「译者注·版本勘误」）]
+新版 Inspector 不带参数启动，区分可写 catalog（\code{--catalog} 或默认）与只读会话（\code{--config}/ad-hoc）；\code{--catalog}、\code{--config} 与 ad-hoc 三者互斥。旧 \code{mcp dev} 流程已不再适用，界面添加服务器时参数仍需绝对路径。
+\end{notebox}
+
+\section{步骤 4：改用 SSE 传输（需 API Key）}
+
+终端 A 启动 SSE 服务器：
+
+\begin{verbatim}
+mcp run -t sse 01_claude_mcp_server.py
+\end{verbatim}
+
+终端 B 运行客户端：
+
+\begin{verbatim}
+python3 03_mcp_agent_sse_server.py
+\end{verbatim}
+
+\cmd{03\_mcp\_agent\_sse\_server.py} 用 \code{MCPServerSse} 连接 \code{http://localhost:8000/sse}。
+\begin{warnbox}[热更新陷阱]
+SSE 服务器在进程内常驻：修改服务器代码后必须 \code{Ctrl-C} 重启终端 A，否则 Agent 仍使用旧工具。STDIO 每次启动新子进程，会自动重读文件。
+\end{warnbox}
+
+\section{步骤 5：扩展练习}
+
+\begin{enumerate}
+  \item 给服务器新增一个带参数的工具 \code{summarize(text: str) -> str}，在 Inspector 中确认参数 Schema
+  \item 故意把 docstring 写空，观察 Agent 是否仍能选中该工具
+  \item （可选）结合 \code{06_mcp_time_travel_tracker.py} 观察有状态服务器如何用 \code{_journal} 在多次调用间共享数据
+\end{enumerate}
+
+\section{检查点与预期结果}
+
+\begin{itemize}
+  \item STDIO 与 SSE 两种方式都返回 \code{Wikipedia, Google, YouTube}
+  \item Inspector 中可见工具名、描述与输入 Schema
+  \item 离线学习者至少完成步骤 1、3、5(1)，并记录未运行的在线步骤及原因
+\end{itemize}
+
+\srcnote{对应 cn-book/3.AI智能体的MCP操作.md §3.2–3.4；code/chapter\_03/ 实际文件名；本报告 C5–C10}

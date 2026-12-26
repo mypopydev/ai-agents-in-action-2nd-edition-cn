@@ -1,0 +1,42 @@
+% ============ 培训材料公共导言：字体、字形与代码环境 ============
+% 复用 tools/build_pdf.py 已验证的 macOS 中文字体配方；不打包系统字体。
+% Beamer 用 ctex 宏包（本机无 ctexbeamer.sty），heading=false 以免覆盖 beamer 标题。
+
+\usepackage[UTF8,fontset=macold,heading=false]{ctex}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\graphicspath{{../images/}}
+\usepackage{tikz}
+\usepackage{newunicodechar}
+
+% 等宽（代码块）：Menlo 覆盖 ≤ ≈ ≥ ⚠ ➥ → ⇒ ● ▶
+\setmonofont{Menlo}[Scale=0.92]
+% 中文强调：楷体（Kaiti SC 有真实 Bold 字重）
+\newCJKfontfamily\kaiemph{Kaiti SC}[BoldFont={Kaiti SC Bold}]
+% 省略号：STFangsong 的 ToUnicode 映射正确（复制出来仍是 U+2026）
+\newCJKfontfamily\ellipsisfont{STFangsong}
+\newunicodechar{…}{{\ellipsisfont …}}
+
+% 符号定点修补：Beamer 默认 lmsans 缺这些字形，统一回退到 Menlo
+\newfontfamily\symfont{Menlo}[Scale=0.92]
+\newunicodechar{⇒}{{\symfont ⇒}}
+\newunicodechar{➥}{{\symfont ➥}}
+\newunicodechar{→}{{\symfont →}}
+\newunicodechar{●}{{\symfont ●}}
+\newunicodechar{▶}{{\symfont ▶}}
+\newunicodechar{⚠}{{\symfont ⚠}}
+\newunicodechar{≤}{{\symfont ≤}}
+\newunicodechar{≥}{{\symfont ≥}}
+
+% 中文加粗改用楷体，纯英文仍用常规粗体（xeCJK 自动分流）
+\renewcommand{\textbf}[1]{{\kaiemph\bfseries #1}}
+
+% 代码环境：fvextra 自动折行，清空折行箭头以免污染复制的文本
+\usepackage{fvextra}
+\fvset{breaklines=true,breakanywhere=true,breaksymbolleft={},breaksymbolright={},breakindent=1.5em,fontsize=\footnotesize}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,breakanywhere=true,breaksymbolleft={},breaksymbolright={},breakindent=1.5em,fontsize=\footnotesize}
+
+% 行内代码：detokenize 使 _ / $ / # 等无需转义，直接可复制
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\srcnote}[1]{\par\small\color{muted}来源：#1\par}

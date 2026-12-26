@@ -1,0 +1,82 @@
+% ============ 实验 3：多智能体协作与护栏 ============
+\chapter{实验 3：多智能体协作与护栏}
+
+\begin{notebox}[实验目标]
+\begin{itemize}
+  \item 运行三 Agent 的 Agent-to-Agent Flow
+  \item 对比固定编排与 Handoff（交接）决策
+  \item 配置输入/输出 Guardrail 并触发 tripwire
+  \item 可视化协作流程并建立检查点
+\end{itemize}
+\end{notebox}
+
+\section{先修与目录}
+
+完成实验 0、1、2；所有命令在 \code{code/chapter_04/} 下执行。本实验依赖本地 MCP 服务器与 API Key；无 Key 时完成静态检查（步骤 1）并记录预期结果。
+\begin{warnbox}[文件名差异]
+书稿清单 4.6 写作 \code{06_agent_to_agent_monitoring_handoffs.py}，实际文件名为 \code{06_agent_to_agent_monitroing_handoffs.py}（原仓库拼写）。培训一律以实际文件名为准，不改动 \code{code/}。
+\end{warnbox}
+
+\section{步骤 1：阅读三 Agent 分工（可离线静态检查）}
+
+\begin{verbatim}
+cd code/chapter_04
+python3 -m py_compile 02_agent_to_agent_workflow.py
+\end{verbatim}
+
+\code{02_agent_to_agent_workflow.py} 定义 \code{Research Agent}（找来源）、\code{Thinking Agent}（做规划）、\code{Filesystem Agent}（写文件），并接入本地 MCP 服务器。先在纸面画出三者的职责与数据流向。
+
+\section{步骤 2：运行固定编排流程（需 API Key）}
+
+\begin{verbatim}
+python3 02_agent_to_agent_workflow.py
+\end{verbatim}
+
+观察输出是否生成研究计划文件，以及三个 Agent 各贡献了什么。
+
+\section{步骤 3：对比 Handoff 决策}
+
+\begin{verbatim}
+python3 04_agent_to_agent_handoffs.py
+\end{verbatim}
+
+\code{04_agent_to_agent_handoffs.py} 通过 \code{handoffs} 与「Always hand off to the ... agent」指令让 Agent 自行决定交接，并接入 \code{04_research_tools_mcp_server.py}。与步骤 2 对比：哪一个流程更确定？哪一个更灵活？
+
+\begin{notebox}[讨论要点]
+固定编排适合步骤明确的流水线；Handoff 适合需按中间结果动态分派的任务，但提示词与监控成本更高。
+\end{notebox}
+
+\section{步骤 4：触发输入/输出 Guardrail}
+
+\begin{verbatim}
+python3 07_input_output_guardrails.py
+\end{verbatim}
+
+\code{07_input_output_guardrails.py} 用 \code{@input_guardrail} 禁止输入包含 \code{"The Hitchhiker's Guide to the Galaxy"}，命中时 \code{tripwire_triggered=True} 并抛出异常。
+\begin{warnbox}[常见错误]
+若护栏未触发，确认传给 \code{Runner} 的输入字符串确实包含禁用短语，且 \code{input_guardrail} 装饰器已挂在函数上；输出护栏同理。
+\end{warnbox}
+
+\section{步骤 5：可视化与扩展练习}
+
+\begin{verbatim}
+python3 05_visualizing_agent_flows.py
+python3 08_agent_guardrails.py          # Agent 作护栏
+python3 09_agent_passoff_guardrails.py  # 交接前校验
+\end{verbatim}
+
+\begin{enumerate}
+  \item 在 \code{07_input_output_guardrails.py} 中把禁用词换成一个与你业务相关的词，重新触发 tripwire
+  \item 用 \code{05_visualizing_agent_flows.py} 生成流程图，核对与实际执行顺序是否一致
+  \item 讨论：在你的场景中，哪一步应设置输出护栏？
+\end{enumerate}
+
+\section{检查点与预期结果}
+
+\begin{itemize}
+  \item 能说清固定编排与 Handoff 的适用边界
+  \item 能成功触发一次 Guardrail tripwire 并解释触发原因
+  \item 离线学习者至少完成步骤 1 与步骤 3 的代码阅读，并记录未运行的在线步骤及原因
+\end{itemize}
+
+\srcnote{对应 cn-book/4.架构与构建多智能体系统.md §4.2–4.5；code/chapter\_04/ 实际文件名；本报告 C9}

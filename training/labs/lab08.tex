@@ -1,0 +1,76 @@
+% ============ 实验 8：综合项目设计与评审 ============
+\chapter{实验 8：综合项目设计与评审}
+
+\begin{notebox}[实验目标]
+\begin{itemize}
+  \item 把前七个实验的能力组合成一个端到端 Agent 系统
+  \item 按五大功能层完成系统设计与边界说明
+  \item 设计评估基准、终止条件与部署安全边界
+  \item 按评审量表完成互评与迭代
+\end{itemize}
+\end{notebox}
+
+\section{先修与组织}
+
+完成实验 0–7。建议 2–4 人一组，选定一个真实业务场景（如客户支持、内部知识问答、深度研究报告），产出可运行的最小系统与一份设计说明。任务书与评审量表见配套 \code{capstone.pdf}。
+
+\section{步骤 1：选题与边界定义（可离线）}
+
+用一页纸写清：
+\begin{enumerate}
+  \item 目标用户与要解决的问题
+  \item 输入与输出形态、成功标准
+  \item 明确不做的范围与人工审核节点
+\end{enumerate}
+
+\section{步骤 2：按五大功能层设计（可离线）}
+
+\begin{center}
+\begin{tabular}{p{2.6cm}p{9.4cm}}
+\hline
+层 & 本项目的设计决策\\\hline
+Persona & 角色、动态指令与禁止事项\\
+工具与行动 & 工具清单、MCP 服务器、docstring\\
+推理与规划 & CoT/ReAct 选择与状态建模\\
+知识与记忆 & 知识来源、检索方式、记忆边界\\
+评估与反馈 & 基准问题、评分量表、批评或护栏\\
+\hline
+\end{tabular}
+\end{center}
+
+\section{步骤 3：实现最小可运行版本（需 API Key）}
+
+参考以下起点脚本，按需要组合：
+\begin{verbatim}
+code/chapter_02/01_first_agent.py        # Agent 骨架
+code/chapter_03/02_mcp_agent_stdio_server.py  # 接入 MCP
+code/chapter_06/02_RAG_agent_vector.py   # 检索增强
+code/chapter_07/01_RAG_agent.py          # 基准与评估
+code/chapter_08/02_app.py                # 服务化
+\end{verbatim}
+\begin{warnbox}[范围控制]
+优先打通一条端到端主链路，再逐步增强；不要在没有基线的情况下同时引入多智能体、复杂推理与认知架构。
+\end{warnbox}
+
+\section{步骤 4：设计与运行基准}
+
+\begin{enumerate}
+  \item 准备 5–10 个基准问题与期望答案（参照第 7 章 \code{_benchmarks}）
+  \item 记录每轮迭代的通过情况与失败样本
+  \item 明确终止条件、最大迭代次数与预算上限
+\end{enumerate}
+
+\section{步骤 5：评审与迭代}
+
+按 \code{capstone.pdf} 的评审量表逐项打分，形成「优点 / 风险 / 下一步」三栏反馈，并据此完成一轮修订。
+
+\section{检查点与预期结果}
+
+\begin{itemize}
+  \item 有一份覆盖五大功能层与部署安全的完整设计说明
+  \item 有一条可运行的主链路（或标注清楚的离线替代验证）
+  \item 有基准问题、评估记录与一轮迭代证据
+  \item 离线学习者以设计与评审为主，明确标注未运行的在线环节及原因
+\end{itemize}
+
+\srcnote{对应 cn-book/11.构建智能体系统的实用技巧.md；labs/capstone.tex；training/course.json}

@@ -1,0 +1,154 @@
+% ============ 第 4 章 构建多智能体（Multi-Agent）系统架构 ============
+\sectionframe{4}{构建多智能体（Multi-Agent）系统架构}
+
+\begin{frame}{学习目标}
+\objectives{
+\begin{itemize}
+  \item 设计多智能体的决策、通信与协调策略
+  \item 实现 Agent-to-Agent Flow 与 Handoff（交接）
+  \item 配置输入/输出 Guardrail 保障边界
+  \item 可视化并监控协作流程
+\end{itemize}
+}
+\note{本章承接第 3 章的 MCP：多个 Agent 各自接入不同 MCP 服务器，通过 Handoff 传递控制权。建议先讲清「什么时候需要多个 Agent」，再进入代码。}
+\end{frame}
+
+\begin{frame}{为什么需要多智能体架构}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item \textbf{专业化}：每个 Agent 职责单一，提示更聚焦
+  \item \textbf{并行}：独立子任务可同时推进
+  \item \textbf{上下文隔离}：避免单个上下文窗口过载
+  \item \textbf{天然多角色}：现实流程本就涉及多个角色
+\end{itemize}
+\takeaway{先问「单 Agent 是否够用」，再决定是否拆分。}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH04_F01_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 4.1：多智能体系统（英文原图）}
+\end{columns}
+\srcnote{cn-book/4.架构与构建多智能体系统.md §4.1}
+\end{frame}
+
+\begin{frame}{决策、控制与通信}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{description}
+  \item[决策与控制] 集中式编排 vs 分布式协商
+  \item[通信] 共享内存、消息传递、MCP 工具
+  \item[协调策略] 8 种模式，按任务依赖与自主性选型
+\end{description}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH04_F04_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 4.4：协调策略（英文原图）}
+\end{columns}
+\srcnote{cn-book/4.架构与构建多智能体系统.md §4.1.1–4.1.3}
+\end{frame}
+
+\begin{frame}{Agent 与 Flow 的平衡}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item 从单个 Agent 逐步演化为 Agent Flow
+  \item \textbf{Agent-to-Agent Flow}：按步骤接力
+  \item \textbf{自主性}：在固定流程与自由决策间取舍
+  \item 流程越确定，越应交给代码而非自治
+\end{itemize}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH04_F05_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 4.5：单 Agent 演化（英文原图）}
+\end{columns}
+\srcnote{cn-book/4.架构与构建多智能体系统.md §4.2}
+\end{frame}
+
+\begin{frame}[fragile]{Agent-to-Agent Flow：多 Agent 接力}
+{\footnotesize\color{muted}code/chapter\_04/02\_agent\_to\_agent\_workflow.py（清单 4.3，节选）}\par\vspace{0.2em}
+\begin{verbatim}
+research_agent = Agent(name="Research Agent", instructions="...")
+thinking_agent = Agent(name="Thinking Agent", instructions="...")
+filesystem_agent = Agent(name="Filesystem Agent", instructions="...")
+
+servers = [MCPServerStdio(name="Research Tools", params=...)]
+# 由编排逻辑依次调用 research → thinking → filesystem
+\end{verbatim}
+\takeaway{分工的关键是「每个 Agent 只做一件事」，并把交接内容显式化。}
+\srcnote{cn-book/4.架构与构建多智能体系统.md §4.2.2、清单 4.3}
+\end{frame}
+
+\begin{frame}[fragile]{Handoff（交接）：由 Agent 决定转给谁}
+{\footnotesize\color{muted}code/chapter\_04/04\_agent\_to\_agent\_handoffs.py（清单 4.5，节选）}\par\vspace{0.2em}
+\begin{verbatim}
+research_agent = Agent(
+    name="Research Agent",
+    output_type=ResearchSourcesModel,
+    instructions="... Always hand off to the thinking agent.",
+)
+# handoffs=[thinking_agent, ...] 使控制权在 Agent 之间转移
+\end{verbatim}
+\note{对比 02\_agent\_to\_agent\_workflow.py（代码编排）与 04\_agent\_to\_agent\_handoffs.py（Agent 决策交接）：前者流程固定，后者更灵活但更难预测。}
+\srcnote{cn-book/4.架构与构建多智能体系统.md §4.3、清单 4.5}
+\end{frame}
+
+\begin{frame}{可视化与监控 Agent Flow}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item \code{05_visualizing_agent_flows.py} 导出流程视图
+  \item \code{06_agent_to_agent_monitroing_handoffs.py} 记录交接轨迹（注意原文件名拼写 \code{monitroing}）
+  \item 可视化是排查「谁把任务带偏了」的关键手段
+\end{itemize}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH04_F08_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 4.8：流程可视化（英文原图）}
+\end{columns}
+\srcnote{cn-book/4.架构与构建多智能体系统.md §4.3.2}
+\end{frame}
+
+\begin{frame}[fragile]{Guardrail（护栏）：输入与输出检查}
+{\footnotesize\color{muted}code/chapter\_04/07\_input\_output\_guardrails.py（清单 4.8，节选）}\par\vspace{0.2em}
+\begin{verbatim}
+@input_guardrail
+async def research_guardrail(ctx, agent, input) \
+        -> GuardrailFunctionOutput:
+    forbidden_research = "The Hitchhiker's Guide to the Galaxy"
+    research_forbidden = forbidden_research in input
+    return GuardrailFunctionOutput(
+        output_info={}, tripwire_triggered=research_forbidden,
+    )
+\end{verbatim}
+\takeaway{Guardrail 是把业务红线前移到运行时的可执行检查，而非只写在提示词里。}
+\srcnote{cn-book/4.架构与构建多智能体系统.md §4.4.1、清单 4.8}
+\end{frame}
+
+\begin{frame}{Guardrail 的三种用法与 Pass-off}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item \textbf{输入/输出护栏}：拦截违规请求或结果
+  \item \textbf{Agent 作护栏}：用专门 Agent 评审
+  \item \textbf{Pass-off}：交接前校验，失败可重试
+\end{itemize}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH04_F10_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 4.10：Pass-off 护栏（英文原图）}
+\end{columns}
+\srcnote{cn-book/4.架构与构建多智能体系统.md §4.4.2–4.4.3}
+\end{frame}
+
+\begin{frame}{课堂练习与小结}
+\begin{block}{练习（对应实验 3）}
+\begin{enumerate}
+  \item 运行 \code{02_agent_to_agent_workflow.py}，观察三 Agent 分工
+  \item 对比 \code{04_agent_to_agent_handoffs.py} 的交接决策
+  \item 在 \code{07_input_output_guardrails.py} 中修改禁用词，触发 tripwire
+  \item 讨论：你的场景中哪些环节该用固定流程，哪些该交给 Handoff
+\end{enumerate}
+\end{block}
+\takeaway{多智能体的价值来自清晰分工与受控交接，护栏让协作可上线。}
+\srcnote{cn-book/4.架构与构建多智能体系统.md §4.5「练习」与「总结」}
+\end{frame}

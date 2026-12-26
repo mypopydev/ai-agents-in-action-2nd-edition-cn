@@ -1,0 +1,118 @@
+% ============ 第 5 章 Agent 推理与规划 ============
+\sectionframe{5}{Agent 推理与规划}
+
+\begin{frame}{学习目标}
+\objectives{
+\begin{itemize}
+  \item 区分 CoT、ReAct、ToT 与 Reflexion 等推理模式
+  \item 为具体任务选择合适的推理与规划策略
+  \item 使用 Sequential Thinking MCP Server 分析多步推理
+\end{itemize}
+}
+\note{本章对应五大功能层的「推理与规划」。建议用对比表串起四种模式：CoT 只思考不行动，ReAct 交替思考与工具，ToT 探索多分支，Reflexion 依据结果自我反思。}
+\end{frame}
+
+\begin{frame}{推理与规划的核心问题}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item 复杂任务无法一步到位，需要分解与中间步骤
+  \item \textbf{推理}：在行动前/中生成中间思路
+  \item \textbf{规划}：确定步骤顺序与依赖关系
+  \item 推理质量直接决定工具调用是否命中目标
+\end{itemize}
+\takeaway{推理模式不是越多越好，而是要与任务复杂度和工具成本匹配。}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH05_F01_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 5.1：推理与规划（英文原图）}
+\end{columns}
+\srcnote{cn-book/5.智能体推理与规划.md §5.1}
+\end{frame}
+
+\begin{frame}{思维链（CoT）与 ReAct 范式}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{description}
+  \item[CoT] 让模型逐步写出推理过程，再给答案
+  \item[ReAct] 推理（Reason）与行动（Act）交替：
+    \begin{enumerate}
+      \item Thought：下一步该做什么
+      \item Action：调用工具
+      \item Observation：读取结果
+      \item 循环直至可回答
+    \end{enumerate}
+\end{description}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH05_F03_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 5.3：ReAct 范式（英文原图）}
+\end{columns}
+\srcnote{cn-book/5.智能体推理与规划.md §5.1.1–5.1.2、§5.2}
+\end{frame}
+
+\begin{frame}[fragile]{ReAct Agent：把推理写进指令}
+{\footnotesize\color{muted}code/chapter\_05/02\_ReAct\_agent.py（节选）}\par\vspace{0.2em}
+\begin{verbatim}
+@function_tool
+def travel_back(year: int, years: int) -> int:
+    """Travel back in time by a given number of years."""
+    return year - years
+
+react_agent = Agent(
+    name="TimeTravelerReAct",
+    instructions=("First, think step-by-step about the problem. "
+                  "If needed, use the tools..."),
+    tools=[travel_back, travel_forward],
+)
+\end{verbatim}
+\takeaway{在指令中显式要求「先思考→再调用→后反思」，即可引导 ReAct 行为。}
+\note{对照 02\_CoT\_agent.py（无工具）与 02\_ReAct\_agent.py（带工具）：这是从「纯推理」到「推理+行动」的分界。}
+\srcnote{cn-book/5.智能体推理与规划.md §5.2.2}
+\end{frame}
+
+\begin{frame}{高级推理模式：ToT 与 Reflexion}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{description}
+  \item[ToT（思维树）] 同时探索多条推理分支，评估后择优
+  \item[Reflexion（反思推理）] 根据执行结果批评并改写下一步
+\end{description}
+\vspace{0.2em}
+{\small 选型权衡：分支与反思次数越多，Token 开销与延迟越高。}
+\column{0.48\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.46\textheight,keepaspectratio]{CH05_F05_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 5.5：Reflexion（英文原图）}
+\end{columns}
+\srcnote{cn-book/5.智能体推理与规划.md §5.3.1–5.3.3}
+\end{frame}
+
+\begin{frame}{Sequential Thinking MCP Server}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item 把结构化推理步骤作为工具暴露给 Agent
+  \item 支持「时间旅行」：回看并修正某一步思路
+  \item \code{04_sequential_thinking_agent.py} 演示接入
+  \item 推理过程可追踪、可审计
+\end{itemize}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH05_F06_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 5.6：顺序思考（英文原图）}
+\end{columns}
+\srcnote{cn-book/5.智能体推理与规划.md §5.4；术语见 docs/术语表.md「Sequential Thinking MCP Server」}
+\end{frame}
+
+\begin{frame}{课堂练习与小结}
+\begin{block}{练习（对应实验 4）}
+\begin{enumerate}
+  \item 运行 \code{02_CoT_agent.py} 与 \code{02_ReAct_agent.py}，比较轨迹
+  \item 运行 \code{03_ToT_agents.py} 与 \code{03_reflexion_agents.py}，记录开销差异
+  \item 用 \code{04_sequential_thinking_agent.py} 观察分步推理与时间旅行
+\end{enumerate}
+\end{block}
+\takeaway{推理模式是「思维与工具的组合方式」，按任务需要选择，而非默认堆叠。}
+\srcnote{cn-book/5.智能体推理与规划.md §5.5「练习」与「总结」}
+\end{frame}

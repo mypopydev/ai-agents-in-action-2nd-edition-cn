@@ -1,0 +1,93 @@
+% ============ 第 9 章 理解 Agentic Loop（Agent 循环） ============
+\sectionframe{9}{理解 Agentic Loop（Agent 循环）}
+
+\begin{frame}{学习目标}
+\objectives{
+\begin{itemize}
+  \item 区分内部循环、任务循环与元循环三层结构
+  \item 设计状态、终止门与预算约束
+  \item 分析深度研究循环、编排循环与协作循环
+\end{itemize}
+}
+\note{本章把前八章的组件放入「循环」视角：第 1 章的 SPAL 是内部循环，本章正式提出三层循环模型。建议用一张三层图串起 9.1，再逐层展开。术语沿用 docs/术语表.md「Agentic」。}
+\end{frame}
+
+\begin{frame}{三层循环模型}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{description}
+  \item[第 1 层 · 内部循环] 单个 Agent 的感知-规划-行动-学习（SPAL）
+  \item[第 2 层 · 任务循环] 围绕一个目标的迭代推进与终止判断
+  \item[第 3 层 · 元循环] 跨任务编排、监控与策略调整
+\end{description}
+\takeaway{三层循环是嵌套关系：外层决定「做什么」，内层决定「怎么做」。}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH09_F03_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 9.3：元循环（英文原图）}
+\end{columns}
+\srcnote{cn-book/9.理解智能体循环.md §9.1}
+\end{frame}
+
+\begin{frame}{第 2 层：深度研究循环}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item 状态与计划：\code{ResearchPlan} 跟踪子主题
+  \item 工具调用与迭代：逐轮搜索、记录、更新状态
+  \item 终止门：何时停止研究并进入综合
+  \item 综合输出：汇总发现并给出结论
+\end{itemize}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH09_F04_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 9.4：深度研究循环（英文原图）}
+\end{columns}
+\srcnote{cn-book/9.理解智能体循环.md §9.2}
+\end{frame}
+
+\begin{frame}[fragile]{用结构化状态驱动循环}
+{\footnotesize\color{muted}code/chapter\_09/04\_deep\_research\_loop.py（节选）}\par\vspace{0.2em}
+\begin{verbatim}
+class SubTopic(BaseModel):
+    name: str
+    status: str = "pending"
+    notes: str = ""
+
+class ResearchPlan(BaseModel):
+    sub_topics: list[SubTopic] = Field(default_factory=list)
+    strategy_notes: str = ""
+\end{verbatim}
+\takeaway{把进度显式建模为状态，循环才能判断「已完成什么、还差什么」。}
+\srcnote{cn-book/9.理解智能体循环.md §9.2.1–9.2.2}
+\end{frame}
+
+\begin{frame}{第 3 层：编排循环与协作循环}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{description}
+  \item[编排循环] \code{08_orchestrator_loop.py}：分配任务、汇总结果
+  \item[协作循环] \code{09_collaboration_loop.py}：多 Agent 相互沟通
+  \item[重复任务循环] \code{07_task_loop.py}：按周期或条件重复
+\end{description}
+\takeaway{循环层越高，越需要明确的终止条件与预算上限。}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH09_F07_Lanham4.png}\\
+{\footnotesize\color{muted}原书图 9.7：协作循环（英文原图）}
+\end{columns}
+\srcnote{cn-book/9.理解智能体循环.md §9.3–9.4}
+\end{frame}
+
+\begin{frame}{课堂练习与小结}
+\begin{block}{练习}
+\begin{enumerate}
+  \item 阅读 \code{01_research_state_plan.py} 与 \code{04_deep_research_loop.py}，画出状态流转
+  \item 找出终止门与迭代上限在代码中的位置
+  \item 对比 \code{08_orchestrator_loop.py} 与 \code{09_collaboration_loop.py} 的控制方式
+\end{enumerate}
+\end{block}
+\takeaway{理解循环，才能为 Agent 设定可靠的停止条件与资源边界。}
+\note{可与第 8 章的幂等、成本预算呼应：没有终止门的循环会带来不可控的 Token 消耗。}
+\srcnote{cn-book/9.理解智能体循环.md §9.5「练习」与「总结」}
+\end{frame}
