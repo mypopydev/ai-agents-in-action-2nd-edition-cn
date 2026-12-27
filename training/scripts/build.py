@@ -73,13 +73,13 @@ def title_frame(subtitle: str = "") -> str:
 
 
 def toc_frame() -> str:
-    """合订版目录页（章级）：列 11 章，与章过渡页一一对应。"""
+    """合订版目录页（讲级）：列 11 讲，与讲过渡页一一对应。"""
     return "\\begin{frame}[allowframebreaks]{课程目录}\\small\\tableofcontents\\end{frame}\n"
 
 
 def chapter_section(ch: dict) -> str:
-    r"""在 \input 前发出章级 \section，使 Beamer 写入目录项与 PDF 书签。"""
-    return f"\\section{{第 {ch['num']} 章　{ch['title']}}}\n"
+    r"""在 \input 前发出讲级 \section，使 Beamer 写入目录项与 PDF 书签。"""
+    return f"\\section{{第 {ch['num']} 讲　{ch['title']}}}\n"
 
 
 def build_slides(chapters: list[dict], name: str, notes: bool = False) -> pathlib.Path:
@@ -93,8 +93,8 @@ def build_slides(chapters: list[dict], name: str, notes: bool = False) -> pathli
 def build_chapter(ch_num: int, notes: bool = False) -> pathlib.Path:
     ch = next((c for c in COURSE["chapters"] if c["num"] == ch_num), None)
     if ch is None:
-        raise SystemExit(f"未找到第 {ch_num} 章（course.json）")
-    tex = slides_preamble(notes) + title_frame(f"第 {ch['num']} 章　{ch['title']}")
+        raise SystemExit(f"未找到第 {ch_num} 讲（course.json）")
+    tex = slides_preamble(notes) + title_frame(f"第 {ch['num']} 讲　{ch['title']}")
     tex += f"\\input{{{ch['slides']}}}\n\\end{{document}}\n"
     return compile_tex(f"slides-ch{ch_num:02d}", tex, notes)
 

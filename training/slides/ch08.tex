@@ -1,4 +1,4 @@
-% ============ 第 8 章 部署 Agent 和 Agent 系统 ============
+% ============ 第 8 讲 部署 Agent 和 Agent 系统 ============
 \sectionframe{8}{部署 Agent 和 Agent 系统}
 
 \begin{frame}{学习目标}
@@ -10,7 +10,7 @@
   \item 落实安全治理与注入防御
 \end{itemize}
 }
-\note{本章把前七章的能力推向生产。强调部署不只是“跑起来”，还包括幂等、状态、成本、安全与治理；安全部分请结合企业实际合规要求讨论。}
+\note{本讲把前七讲的能力推向生产。强调部署不只是“跑起来”，还包括幂等、状态、成本、安全与治理；安全部分请结合企业实际合规要求讨论。}
 \end{frame}
 
 \begin{frame}{消费 Agent 的策略}
@@ -93,7 +93,7 @@ CMD ["sh", "-c", "uvicorn 02_app:app --host 0.0.0.0 --port ${PORT}"]
   \item 阅读 \code{02_app.py}，指出 \code{/generate} 的请求字段、响应类型与工具配置
   \item 阅读 \code{Dockerfile} 与 \code{README_DOCKER.md}，列出须外部化的配置项
   \item 阅读 \code{06_idempotent_key_example.py}，说明 \code{/tool} 的顺序重放条件与缓存边界
-  \item 为第 1 章画的五层能力图补上部署与安全边界
+  \item 为第 1 讲画的五层能力图补上部署与安全边界
 \end{enumerate}
 \end{block}
 \takeaway{部署 = 服务化 + 容器化 + 可靠性 + 安全治理，缺一不可。}

@@ -1,4 +1,4 @@
-% ============ 第 2 章 核心组件：大语言模型、Prompt 与 Agent ============
+% ============ 第 2 讲 核心组件：大语言模型、Prompt 与 Agent ============
 \sectionframe{2}{核心组件：大语言模型、Prompt 与 Agent}
 
 \begin{frame}{学习目标}
@@ -10,7 +10,7 @@
   \item 通过工具集成与执行追踪增强并观察 Agent
 \end{itemize}
 }
-\note{本章开始动手。建议边讲边运行 code/chapter\_02 的脚本，从 01\_first\_agent.py 逐步演进到 08\_agent\_with\_tools\_tracing.py，让学员看到“加提示 → 加类型 → 加工具 → 加追踪”的递进。}
+\note{本讲开始动手。建议边讲边运行 code/chapter\_02 的脚本，从 01\_first\_agent.py 逐步演进到 08\_agent\_with\_tools\_tracing.py，让学员看到“加提示 → 加类型 → 加工具 → 加追踪”的递进。}
 \end{frame}
 
 \begin{frame}{LLM：基于概率预测 Token 的机器}
@@ -80,7 +80,7 @@ result = Runner.run_sync(agent, input="learn about AI agents")
 print(result.final_output)
 \end{verbatim}
 \takeaway{Agent = 模型 + 指令（+ 工具/输出类型）；\code{Runner} 负责运行循环。}
-\note{先让学员运行 01\_first\_agent.py 观察输出；再强调 instructions 就是第 1 章所说的 Persona 层的落地。}
+\note{先让学员运行 01\_first\_agent.py 观察输出；再强调 instructions 就是第 1 讲所说的 Persona 层的落地。}
 \end{frame}
 
 \begin{frame}[fragile]{类型化输出：用 Pydantic 约束结构}
@@ -108,7 +108,7 @@ agent = Agent(
 \begin{itemize}
   \item 追踪记录每一步的模型调用、工具调用与耗时
   \item 定位“为什么 Agent 选了这个工具”
-  \item 为第 7 章评估与 Phoenix 追踪打基础
+  \item 为第 7 讲评估与 Phoenix 追踪打基础
 \end{itemize}
 \column{0.56\textwidth}
 \centering
@@ -146,5 +146,5 @@ agent = Agent(
   \item 添加 \code{@function_tool} 工具，在追踪中确认工具被调用
 \end{enumerate}
 \end{block}
-\takeaway{本章把五大功能层中的 Persona、工具与行动落到了可运行的代码。}
+\takeaway{本讲把五大功能层中的 Persona、工具与行动落到了可运行的代码。}
 \end{frame}
