@@ -1,6 +1,6 @@
 # 附录 B 为本地 MCP 服务器设置 Node.js
 
-许多 Model Context Protocol（MCP，模型上下文协议）服务器都是以 Node.js 包的形式发布在公共 npm 仓库中的。在本地运行这些服务器最方便的方法是使用 `npx`——一个随 Node.js 一同提供的小型命令行工具。给定一个包名后，`npx` 会自动下载该包（如果尚未缓存）、解析其可执行入口，并在一条命令中直接运行它。借助这一机制，你可以让 Claude Desktop、IDE 插件或自定义 Agent 等 MCP 客户端直接连接到一个全新的 MCP 服务器，而无需自己编写任何安装脚本。
+许多 Model Context Protocol（MCP，模型上下文协议）服务器都是以 Node.js 包的形式发布在公共 npm 仓库中的。在本地运行这些服务器最方便的方法是使用 `npx`——一个随 Node.js 一同提供的小型命令行工具。给定包名后，`npx` 会在尚未缓存时下载该包、解析其可执行入口并一步运行，全程只需一条命令。借助这一机制，你可以让 Claude Desktop、IDE 插件或自定义 Agent 等 MCP 客户端直接连接到一个全新的 MCP 服务器，而无需自己编写任何安装脚本。
 
 在使用这些功能之前，你需要确保机器上已经安装了可用的 Node.js 环境。本附录将完整介绍整个配置流程。内容分为四个部分，并按照自然的配置顺序组织：安装 Node.js、验证 `node` 和 `npx` 是否已加入 PATH、使用 `npx` 运行 MCP 服务器，以及最后排查常见问题并长期维护你的安装环境。
 
@@ -13,10 +13,10 @@ Node.js 是 `npx` 所依赖的 JavaScript 运行时，并且它会通过同一�
 在 Windows 上，最简单的方法是使用官方安装程序：
 
 1. 使用浏览器打开 <https://nodejs.org>，下载适用于 Windows 的 LTS 安装包。
-2. 双击下载的 `.msi` 文件，并使用默认选项完成安装。如果你计划编译原生模块（native modules），请保持“Automatically Install the Necessary Tools（自动安装必要工具）”选项处于启用状态；否则，可以取消勾选。
+2. 双击下载的 `.msi` 文件，并使用默认选项完成安装。如果你计划编译原生模块（native modules），请保持 `Automatically Install the Necessary Tools`（自动安装必要工具）选项启用；否则，可以取消勾选。
 3. 关闭并重新打开所有命令提示符（Command Prompt）或 PowerShell 窗口，以便它们重新加载更新后的 `PATH` 环境变量。
 
-如果你希望同时管理多个 Node 版本，可以安装 `nvm-windows`：
+若需同时管理多个 Node 版本，可改用 `nvm-windows`：
 
 <https://github.com/coreybutler/nvm-windows>
 
@@ -45,7 +45,7 @@ brew install node
 
 ### B.1.3 在 Linux 或 WSL 上安装 Node.js
 
-在 Linux 和 Windows Subsystem for Linux（WSL）环境中，推荐使用 Node Version Manager（`nvm`）。
+在 Linux 和 Windows Subsystem for Linux（WSL）环境中，推荐使用 `nvm`（Node Version Manager，Node 版本管理器）。
 
 与发行版自带的软件包不同，`nvm` 允许你按项目切换 Node 版本，而无需使用 `sudo`。
 
@@ -99,9 +99,9 @@ npx --version
 * 如果本地未安装，则检查全局 npm 缓存目录 `~/.npm/_npx`（Windows 上为对应目录）。如果请求的版本已经缓存，则直接运行缓存副本。
 * 如果缓存中也不存在，则从 npm 仓库下载软件包，将其放入缓存后再运行。
 
-这意味着：第一次使用 `npx` 启动 MCP 服务器时，速度通常会明显较慢，因为它需要下载软件包。而从第二次开始，`npx` 会直接运行缓存版本，因此启动速度会快很多。
+因此首次用 `npx` 启动 MCP 服务器会因下载包而明显偏慢，此后直接启动缓存副本即可。
 
-> **提示：** `-y` 参数（将在下一节介绍）会让 `npx` 自动跳过“Need to install the following packages, ok?” 的交互式确认提示。由于 MCP 客户端在以子进程方式启动 MCP 服务器时无法回答该提示，因此在配置 MCP 客户端时，应始终添加 `-y` 参数。
+> **提示：** `-y` 参数（将在下一节介绍）会让 `npx` 自动跳过“Need to install the following packages, ok?”这一交互式确认提示。由于 MCP 客户端在以子进程方式启动 MCP 服务器时无法回答该提示，因此在配置 MCP 客户端时，应始终添加 `-y` 参数。
 
 ## B.3 使用 npx 运行 MCP 服务器
 
@@ -140,7 +140,7 @@ npx -y @modelcontextprotocol/server-filesystem C:\Users\you\Documents
 
 第一次运行时需要下载软件包，因此可能需要几秒钟；之后再次运行时，通常会立即启动。
 
-服务器启动后，会通过标准输入（stdin）和标准输出（stdout）使用 MCP 协议与客户端进行通信。直接在终端中运行它主要用于确认环境是否正常：服务器会输出启动信息，然后等待来自 stdin 的 MCP 消息。
+服务器启动后即按 MCP 协议经标准输入／输出（stdin/stdout）与客户端通信。直接在终端中运行它主要用于确认环境是否正常：服务器会输出启动信息，然后等待来自 stdin 的 MCP 消息。
 
 按下 `Ctrl-C` 即可停止服务器。
 
@@ -167,17 +167,11 @@ Filesystem MCP Server 的配置示例如下：
 }
 ```
 
-请注意：
-
-* `command` 字段仅填写 `npx`。
-* 包名作为 `args` 中的一个参数传入。
-* `-y` 必须放在最前面，以避免出现安装确认提示。
-
-这一模式适用于所有发布到 npm 的 MCP 服务器：只需要替换包名以及后续参数，即可启动你需要的 MCP 服务器。
+注意：`command` 字段仅填写 `npx`，包名作为 `args` 中的一个参数传入，`-y` 列在首位以跳过安装提示。这一模式适用于所有发布到 npm 的 MCP 服务器：只需要替换包名以及后续参数，即可启动你需要的 MCP 服务器。
 
 ## B.4 排查问题并保持 Node 环境健康
 
-通过 `npx` 启动 MCP 服务器时，大多数问题都属于少数几个固定类别。
+通过 `npx` 启动 MCP 服务器时，大多数问题都可归入少数几类。
 
 以下小节将介绍最常见的问题、如何清理 `npx` 缓存，以及如何保持 Node 本身处于最新状态。
 
@@ -185,11 +179,7 @@ Filesystem MCP Server 的配置示例如下：
 
 以下是你最可能遇到的问题：
 
-* `npx: command not found`
-  
-  当前 Shell 无法找到 Node 可执行文件。请关闭并重新打开终端，使更新后的 `PATH` 生效。
-
-  在 macOS 和 Linux 上，请确认当前 Shell 已执行：
+* `npx: command not found`：当前 Shell 无法找到 Node 可执行文件。请关闭并重新打开终端，使更新后的 `PATH` 生效；在 macOS 和 Linux 上，请确认当前 Shell 已执行：
 
   ```bash
   nvm use --lts
@@ -197,23 +187,11 @@ Filesystem MCP Server 的配置示例如下：
 
   或将该命令加入 Shell 启动文件（例如 `.bashrc`、`.zshrc`）。
 
-* 安装过程中出现 `EACCES` 或权限错误
+* `EACCES` 安装权限错误：你用 `sudo` 安装了 Node，缓存现归 `root` 所有；推荐卸载系统级安装，改用 `nvm` 把 Node 装到用户主目录
 
-  这通常意味着你使用 `sudo` 安装了 Node，导致缓存目录属于 `root` 用户。
+* MCP 客户端报告“服务器立即退出”：请直接在终端中执行同样的 `npx` 命令。MCP 服务器输出的错误信息通常会显示在终端中，但客户端往往会吞掉这些信息，因此无法直接看到。
 
-  最干净的解决方案是卸载系统级安装，并改用 `nvm`，因为它会将 Node 安装到用户目录中。
-
-* MCP 客户端报告“服务器立即退出”
-
-  请直接在终端中执行同样的 `npx` 命令。
-
-  MCP 服务器输出的错误信息通常会显示在终端中，但客户端往往会吞掉这些信息，因此无法直接看到。
-
-* MCP 客户端启动时卡住
-
-  几乎可以肯定是忘记添加 `-y` 参数。
-
-  此时，`npx` 正在等待安装确认提示，而 MCP 客户端无法响应该交互，因此会一直卡住。
+* MCP 客户端启动时卡住：几乎可以肯定是忘记添加 `-y` 参数。此时，`npx` 正在等待安装确认提示，而 MCP 客户端无法响应该交互，因此会一直卡住。
 
 ### B.4.2 清理 npx 缓存
 
@@ -233,28 +211,26 @@ npx -y @modelcontextprotocol/server-filesystem@latest
 
 ### B.4.3 更新 Node
 
-Node 大约每年发布一个新的 LTS 版本。为了始终保持使用当前的长期支持版，建议定期更新。
-
-更新方式取决于你的安装方式：
+Node 大约每年发布一个新的 LTS 版本。要继续使用当前 LTS，请按当初的安装方式定期更新：
 
 * 如果是在 Windows 上通过官方安装包安装，请访问：
 
   <https://nodejs.org>
 
-  下载最新的 LTS `.msi` 文件并运行。安装程序会自动覆盖现有版本。
+  下载最新的 LTS `.msi` 文件并运行。安装程序会就地升级现有安装。
 
 * 如果在 macOS 上使用 Homebrew，请执行：
 
-```bash
-brew upgrade node
-```
+  ```bash
+  brew upgrade node
+  ```
 
 * 如果在 Linux、macOS 或 WSL 上使用 `nvm`，请执行：
 
-```bash
-nvm install --lts
-nvm alias default lts/*
-```
+  ```bash
+  nvm install --lts
+  nvm alias default lts/*
+  ```
 
 上述命令会安装新的 LTS 版本，并将其设置为未来所有 Shell 会话的默认版本。
 

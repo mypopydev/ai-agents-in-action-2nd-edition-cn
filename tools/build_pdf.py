@@ -67,6 +67,9 @@ HEADER_TEX = r"""
 % ============ 封面 ============
 \usepackage{graphicx}
 \usepackage{placeins}
+% pandoc 3.2.1+ 的 LaTeX writer 用 \pandocbounded 包裹 \includegraphics；
+% 环境缺 pandocbounded.sty 时给 no-op 兜底，图片尺寸仍由下方 Gin 设置统一控制。
+\providecommand{\pandocbounded}[1]{#1}
 % 图片只钉版心宽度、不缩高度；大图由 tools/image_float.lua 合成浮动 figure。
 % 不浮动时，纵向长图经 \pandocbounded 按 \linewidth 缩放后仍约 0.8\textheight，
 % 是不可分割的大盒子，LaTeX 只能在它前面断页：ctexbook 默认的 \flushbottom
