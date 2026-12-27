@@ -148,6 +148,14 @@ HEADER_TEX = r"""
 % 页数正常，只有量每行的 xMax 才看得见。已固化为基线项「PDF 越界裁切行」。
 % 这里把 verbatim 也换成 Verbatim，两类代码块行为一致。
 \RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,breakanywhere=true,breaksymbolleft={},breaksymbolright={},breakindent=1.5em,fontsize=\footnotesize}
+
+% ============ 卷首页码：目录与「关于本书」用罗马数字，正文第 1 章起用阿拉伯数字 ============
+% pandoc 模板在目录后自动发 \mainmatter（默认重置为阿拉伯数字 1），
+% 会把卷首「关于本书」算进正文页码 1–4。这里重写为只结束卷首、不重置页码，
+% 让「关于本书」接续目录的罗马数字；第 1 章前由 build_merged 显式 \pagenumbering{arabic}。
+\makeatletter
+\renewcommand\mainmatter{\cleardoublepage\@mainmattertrue}
+\makeatother
 """
 
 
@@ -238,7 +246,11 @@ def build_merged() -> tuple[str, dict[str, int], list[tuple[str, float]]]:
     for i, name in enumerate(CHAPTERS, 1):
         if not (SRC / name).exists():
             sys.exit(f"缺少章节文件：{name}")
-        parts.append(take(name, lambda t, i=i: f"第 {i} 章 {t}"))
+        text = take(name, lambda t, i=i: f"第 {i} 章 {t}")
+        if i == 1:
+            # 正文第 1 章起重置为阿拉伯数字 1；卷首「关于本书」仍接续目录的罗马数字
+            text = "\\pagenumbering{arabic}\n\n" + text
+        parts.append(text)
 
     for letter, name in zip("AB", APPENDIX):
         parts.append(
