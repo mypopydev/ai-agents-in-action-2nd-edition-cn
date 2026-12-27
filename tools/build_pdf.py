@@ -250,6 +250,23 @@ def build_merged() -> tuple[str, dict[str, int], list[tuple[str, float]]]:
     return merged, counts, ratios
 
 
+def git_version() -> tuple[str, str]:
+    """取最近可达 tag 与 HEAD 短 commit，用于封面版本标识与输出文件名。"""
+    def run(*args: str) -> str:
+        return subprocess.check_output(
+            ["git", *args], cwd=REPO, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    try:
+        tag = run("describe", "--tags", "--abbrev=0", "HEAD")
+    except subprocess.CalledProcessError:
+        tag = "untagged"
+    try:
+        commit = run("rev-parse", "--short=8", "HEAD")
+    except subprocess.CalledProcessError:
+        commit = "unknown"
+    return tag, commit
+
+
 def run_pandoc(src: pathlib.Path, out: pathlib.Path, head: pathlib.Path, date: str) -> int:
     cmd = [
         "pandoc", str(src),
@@ -302,7 +319,8 @@ def main() -> None:
 
     dist = REPO / "dist"
     dist.mkdir(exist_ok=True)
-    out = args.output or dist / "ai-agents-in-action-2nd-cn.pdf"
+    tag, commit = git_version()
+    out = args.output or dist / f"ai-agents-in-action-2nd-cn-{tag}.pdf"
 
     merged, counts, ratios = build_merged()
 
@@ -331,11 +349,16 @@ def main() -> None:
             print(f"     {k}  ×{v}")
 
     date = dt.date.today().isoformat()
-    glyph_warns = run_pandoc(src, out, head, date)
+    # 封面日期下附版本标识（tag + 短 commit）；titlepage 内 \\ 换行、\small 缩小
+    date_display = f"{date}\\\\[0.8em]{{\\small {tag} | {commit}}}"
+    glyph_warns = run_pandoc(src, out, head, date_display)
 
     # 机器可读的构建报告，供 tools/check_baseline.py 比对（缺字形等只在构建期可知）
     report = {
         "built": date,
+        "pdf": out.name,
+        "tag": tag,
+        "commit": commit,
         "size_bytes": out.stat().st_size,
         "glyph_warnings": glyph_warns,
         "extra_h1": extra_h1,

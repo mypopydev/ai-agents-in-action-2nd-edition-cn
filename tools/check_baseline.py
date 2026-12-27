@@ -26,7 +26,25 @@ import unicodedata
 REPO = pathlib.Path(__file__).resolve().parent.parent
 SRC = REPO / "cn-book"
 DIST = REPO / "dist"
-PDF = DIST / "ai-agents-in-action-2nd-cn.pdf"
+
+
+def resolve_pdf() -> pathlib.Path:
+    """从构建报告读取当前 PDF 文件名，回退到带 tag 的匹配或旧固定名。"""
+    rep = DIST / "build-report.json"
+    if rep.exists():
+        try:
+            name = json.loads(rep.read_text(encoding="utf-8")).get("pdf")
+            if name and (DIST / name).exists():
+                return DIST / name
+        except (OSError, ValueError):
+            pass
+    cands = sorted(DIST.glob("ai-agents-in-action-2nd-cn-*.pdf"))
+    if cands:
+        return cands[-1]
+    return DIST / "ai-agents-in-action-2nd-cn.pdf"
+
+
+PDF = resolve_pdf()
 
 FENCE = re.compile(r"^\s*```")
 LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
