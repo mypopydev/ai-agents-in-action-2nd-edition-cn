@@ -263,7 +263,11 @@ def build_merged() -> tuple[str, dict[str, int], list[tuple[str, float]]]:
 
 
 def git_version() -> tuple[str, str]:
-    """取最近可达 tag 与 HEAD 短 commit，用于封面版本标识与输出文件名。"""
+    """取最近可达 tag 与其指向的短 commit，用于封面版本标识与输出文件名。
+
+    封面版本行须与 tag 指向的提交一致（而非构建时的 HEAD），
+    这样 tag 后即便有新提交、重建 PDF，封面标识仍稳定自洽。
+    """
     def run(*args: str) -> str:
         return subprocess.check_output(
             ["git", *args], cwd=REPO, text=True, stderr=subprocess.DEVNULL
@@ -272,8 +276,9 @@ def git_version() -> tuple[str, str]:
         tag = run("describe", "--tags", "--abbrev=0", "HEAD")
     except subprocess.CalledProcessError:
         tag = "untagged"
+    target = f"{tag}^{{commit}}" if tag != "untagged" else "HEAD"
     try:
-        commit = run("rev-parse", "--short=8", "HEAD")
+        commit = run("rev-parse", "--short=8", target)
     except subprocess.CalledProcessError:
         commit = "unknown"
     return tag, commit
