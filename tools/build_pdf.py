@@ -67,6 +67,10 @@ HEADER_TEX = r"""
 % ============ 封面 ============
 \usepackage{graphicx}
 \usepackage{placeins}
+% 图注（\caption*，由 tools/image_float.lua 合成）比正文小一号；
+% 表题在源文中是普通段落、不走 caption，不受影响。
+% -H 注入在 pandoc 默认模板的 \usepackage{caption} 之后，此处设置生效。
+\captionsetup{font=small}
 % pandoc 3.2.1+ 的 LaTeX writer 用 \pandocbounded 包裹 \includegraphics；
 % 环境缺 pandocbounded.sty 时给 no-op 兜底，图片尺寸仍由下方 Gin 设置统一控制。
 \providecommand{\pandocbounded}[1]{#1}
