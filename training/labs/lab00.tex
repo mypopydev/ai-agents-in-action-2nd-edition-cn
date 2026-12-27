@@ -53,5 +53,3 @@ python -c "import os; assert os.getenv('OPENAI_API_KEY')"
 \end{verbatim}
 
 最后一行仅在线组执行，退出码为 0 表示当前进程能读到非空值，\textbf{不代表密钥有效}。记录 Python 版本、依赖检查和导入结果；实验 1 另外核对 \code{FastMCP} 导入与 CLI。无 Key 或断网时可静态阅读；依赖已预装时可按各实验说明做本地验证。记录跳过项及原因，不把静态检查或无 Key 验证记作在线通过。
-
-\srcnote{对应 cn-book/附录A-设置示例代码仓库.md、附录B-为本地MCP服务器设置Node.js.md；code/.gitignore}

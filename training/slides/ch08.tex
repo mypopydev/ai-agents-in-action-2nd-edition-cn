@@ -10,24 +10,23 @@
   \item 落实安全治理与注入防御
 \end{itemize}
 }
-\note{本章把前七章的能力推向生产。强调部署不只是「跑起来」，还包括幂等、状态、成本、安全与治理；安全部分请结合企业实际合规要求讨论。}
+\note{本章把前七章的能力推向生产。强调部署不只是“跑起来”，还包括幂等、状态、成本、安全与治理；安全部分请结合企业实际合规要求讨论。}
 \end{frame}
 
 \begin{frame}{消费 Agent 的策略}
 \begin{columns}[T]
-\column{0.52\textwidth}
+\column{0.42\textwidth}
 \begin{itemize}
   \item \textbf{语音嵌入}：实时语音 Agent 嵌入 Web 应用
   \item \textbf{API 托管}：以服务接口对外提供能力
   \item \textbf{Web 调用}：前端页面调用 Agent 服务
   \item 按延迟、交互形态与集成成本选型
 \end{itemize}
-\column{0.46\textwidth}
+\column{0.56\textwidth}
 \centering
-\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH08_F01_Lanham4.png}\\
-{\footnotesize\color{muted}原书图 8.1：消费策略（英文原图）}
+\includegraphics[width=0.98\linewidth,height=0.62\textheight,keepaspectratio]{CH08_F01_Lanham4.png}\\
+{\scriptsize\color{muted}原书图 8.1：消费策略（英文原图）}
 \end{columns}
-\srcnote{cn-book/8.部署智能体与智能体系统.md §8.1}
 \end{frame}
 
 \begin{frame}[fragile]{FastAPI 服务化}
@@ -42,7 +41,6 @@ async def generate(body: GenerateIn):
 \end{verbatim}
 \takeaway{客户端 POST JSON：\code{{"input": "…"}}。成功返回 PNG 字节（\code{image/png}），不是 JSON。}
 \note{此页省略了日志、图像结果提取与解码；每次请求新建 Agent，模型与工具配置固定。没有图像输出时返回 HTTP 500，不会返回成功 JSON。前端检查 HTTP 状态，并按 Blob 读取图像。}
-\srcnote{code/chapter\_08/02\_app.py（节选）；书稿 §8.1.2，清单 8.2}
 \end{frame}
 
 \begin{frame}[fragile]{Docker 容器化}
@@ -58,25 +56,23 @@ EXPOSE ${PORT}
 CMD ["sh", "-c", "uvicorn 02_app:app --host 0.0.0.0 --port ${PORT}"]
 \end{verbatim}
 \takeaway{容器化固定运行环境；密钥与配置应通过环境变量外部化，而非打进镜像。}
-\srcnote{cn-book/8.部署智能体与智能体系统.md §8.2；code/chapter\_08/README\_DOCKER.md}
 \end{frame}
 
 \begin{frame}{高级部署：运行时、状态与可靠性}
 \begin{columns}[T]
-\column{0.52\textwidth}
+\column{0.42\textwidth}
 \begin{itemize}
   \item \textbf{运行时}：边缘、API 或事件驱动
   \item \textbf{拓扑}：按协作模式选多智能体结构
   \item \textbf{状态与幂等}：示例只缓存同进程中已完成的请求，演示顺序重放
   \item \textbf{可观测与成本}：追踪、预算与限流
 \end{itemize}
-\column{0.46\textwidth}
+\column{0.56\textwidth}
 \centering
-\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH08_F09_Lanham4.png}\\
-{\footnotesize\color{muted}原书图 8.9：多智能体拓扑（英文原图）}
+\includegraphics[width=0.98\linewidth,height=0.62\textheight,keepaspectratio]{CH08_F09_Lanham4.png}\\
+{\scriptsize\color{muted}原书图 8.9：多智能体拓扑（英文原图）}
 \end{columns}
 \takeaway{缓存不保证并发、跨进程或重启后的去重；生产环境需共享持久状态、原子占位和业务侧去重。}
-\srcnote{书稿 §8.3.4；code/chapter\_08/06\_idempotent\_key\_example.py}
 \end{frame}
 
 \begin{frame}{安全与治理}
@@ -89,7 +85,6 @@ CMD ["sh", "-c", "uvicorn 02_app:app --host 0.0.0.0 --port ${PORT}"]
   \item \textbf{策略治理}：审计、审批与人工审核节点
 \end{itemize}
 \end{notebox}
-\srcnote{cn-book/8.部署智能体与智能体系统.md §8.4}
 \end{frame}
 
 \begin{frame}{课堂练习与小结}
@@ -102,5 +97,4 @@ CMD ["sh", "-c", "uvicorn 02_app:app --host 0.0.0.0 --port ${PORT}"]
 \end{enumerate}
 \end{block}
 \takeaway{部署 = 服务化 + 容器化 + 可靠性 + 安全治理，缺一不可。}
-\srcnote{cn-book/8.部署智能体与智能体系统.md §8.5「练习」与「总结」}
 \end{frame}

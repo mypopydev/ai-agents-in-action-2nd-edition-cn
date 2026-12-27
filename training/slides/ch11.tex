@@ -14,7 +14,7 @@
 
 \begin{frame}{按五大功能层组织的技巧}
 \begin{columns}[T]
-\column{0.52\textwidth}
+\column{0.42\textwidth}
 \begin{description}
   \item[Persona] 动态指令、明确日期与禁止事项
   \item[工具与行动] 最小工具集、清晰 docstring
@@ -22,12 +22,11 @@
   \item[知识与记忆] 优先检索上下文、缺失即说明
   \item[评估与反馈] 引用来源与置信度
 \end{description}
-\column{0.46\textwidth}
+\column{0.56\textwidth}
 \centering
-\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH11_F01_Lanham4.png}\\
-{\footnotesize\color{muted}原书图 11.1：五层技巧（英文原图）}
+\includegraphics[width=0.98\linewidth,height=0.62\textheight,keepaspectratio]{CH11_F01_Lanham4.png}\\
+{\scriptsize\color{muted}原书图 11.1：五层技巧（英文原图）}
 \end{columns}
-\srcnote{cn-book/11.构建智能体系统的实用技巧.md §11.1；术语见 docs/术语表.md「五大功能层」}
 \end{frame}
 
 \begin{frame}[fragile]{核心提示词模板（代码导读）}
@@ -44,24 +43,22 @@ def core_instructions(ctx, agent) -> str:
             "Prefer retrieved context; if missing, say you don't know.")
 \end{verbatim}
 \takeaway{动态指令 + 结构化答案 + 引用与置信度，是可复用的基础骨架。}
-\srcnote{cn-book/11.构建智能体系统的实用技巧.md §11.1.1}
 \end{frame}
 
 \begin{frame}{三类参考架构复盘}
 \begin{columns}[T]
-\column{0.52\textwidth}
+\column{0.42\textwidth}
 \begin{description}
   \item[客户支持 Agent] \code{06_support_agent_tips.py}：知识检索与政策边界
   \item[RAG Agent] \code{07_rag_agent_tips.py}：检索质量与引用
   \item[深度研究 Agent] \code{08_deep_research_agent_tips.py}：状态、迭代与终止
 \end{description}
 \takeaway{三类架构共用同一套五层骨架，差别在每层的具体取舍。}
-\column{0.46\textwidth}
+\column{0.56\textwidth}
 \centering
-\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH11_F05_Lanham4.png}\\
-{\footnotesize\color{muted}原书图 11.5：深度研究 Agent（英文原图）}
+\includegraphics[width=0.98\linewidth,height=0.62\textheight,keepaspectratio]{CH11_F05_Lanham4.png}\\
+{\scriptsize\color{muted}原书图 11.5：深度研究 Agent（英文原图）}
 \end{columns}
-\srcnote{cn-book/11.构建智能体系统的实用技巧.md §11.2–11.4}
 \end{frame}
 
 \begin{frame}{综合项目：设计与评审（对应实验 8）}
@@ -75,9 +72,8 @@ def core_instructions(ctx, agent) -> str:
   \item 评估方案：基准问题、指标与迭代计划
 \end{enumerate}
 \end{block}
-\takeaway{评审不只看「能不能演示」，更看「能不能安全、可控地持续运行」。}
+\takeaway{评审不只看“能不能演示”，更看“能不能安全、可控地持续运行”。}
 \note{综合项目任务书与评审量表见 labs/capstone.tex，与实验 8 配套使用。建议按组汇报，每组 15 分钟 + 10 分钟提问。}
-\srcnote{cn-book/11.构建智能体系统的实用技巧.md；labs/capstone.tex}
 \end{frame}
 
 \begin{frame}{全书收束：从组件到生产系统}
@@ -88,5 +84,4 @@ def core_instructions(ctx, agent) -> str:
   \item \textbf{工程化}（8–11）：部署、循环、认知与实战技巧
 \end{enumerate}
 \takeaway{用五层组织能力，用循环驱动执行，用评估闭合并改进，用部署与安全守住边界。}
-\srcnote{training/course.json；README.md:44–69}
 \end{frame}

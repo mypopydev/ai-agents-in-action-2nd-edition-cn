@@ -40,7 +40,7 @@ python3 02_agent_to_agent_workflow.py
 python3 04_agent_to_agent_handoffs.py
 \end{verbatim}
 
-\code{04_agent_to_agent_handoffs.py} 通过 \code{handoffs} 与「Always hand off to the ... agent」指令让 Agent 自行决定交接，并接入 \code{04_research_tools_mcp_server.py}。与步骤 2 对比：哪一个流程更确定？哪一个更灵活？
+\code{04_agent_to_agent_handoffs.py} 通过 \code{handoffs} 与“Always hand off to the ... agent”指令让 Agent 自行决定交接，并接入 \code{04_research_tools_mcp_server.py}。与步骤 2 对比：哪一个流程更确定？哪一个更灵活？
 
 \begin{notebox}[讨论要点]
 固定编排适合步骤明确的流水线；Handoff 适合需按中间结果动态分派的任务，但提示词与监控成本更高。
@@ -78,5 +78,3 @@ python3 09_agent_passoff_guardrails.py  # 交接前校验
   \item 能成功触发一次 Guardrail tripwire 并解释触发原因
   \item 离线学习者至少完成步骤 1 与步骤 3 的代码阅读，并记录未运行的在线步骤及原因
 \end{itemize}
-
-\srcnote{对应 cn-book/4.架构与构建多智能体系统.md §4.2–4.5；code/chapter\_04/ 实际文件名；本报告 C9}

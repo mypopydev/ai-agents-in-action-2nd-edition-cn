@@ -36,7 +36,7 @@ python 05_RAG_grounding_agent.py
 python 06_RAG_grounding_with_guardrails.py
 \end{verbatim}
 
-05 版报告判定与反馈，06 版在校验结果为否时拦截。实际看到 \code{Guardrail tripped. Info:} 且答案改为 \code{No grounded answer available.} 才记为观察到拦截。默认题目有知识库依据，且预置反例没有送入模型；没出现拦截只能记为「未观察到」，不能断言护栏通过或失效。纸面正反例：同一证据说引擎旋转反物质环，预期放行 \code{antimatter}、拦截 \code{fusion}；这是预期判据，不是实跑结论。
+05 版报告判定与反馈，06 版在校验结果为否时拦截。实际看到 \code{Guardrail tripped. Info:} 且答案改为 \code{No grounded answer available.} 才记为观察到拦截。默认题目有知识库依据，且预置反例没有送入模型；没出现拦截只能记为“未观察到”，不能断言护栏通过或失效。纸面正反例：同一证据说引擎旋转反物质环，预期放行 \code{antimatter}、拦截 \code{fusion}；这是预期判据，不是实跑结论。
 
 \section{步骤 4：静态阅读批评 Agent}
 
@@ -52,5 +52,3 @@ python 06_RAG_grounding_with_guardrails.py
   \item 在线：提交逐轮逐题记录、统一口径下的每版通过范围，以及护栏实测状态。没有触发证据时明确标注。
   \item 离线：提交两种判分规则、纸面正反例、评分及反馈位置，标注未运行；不提交虚构的通过率或拦截日志。
 \end{itemize}
-
-\srcnote{对应 cn-book/7.通过评估与反馈构建稳健的智能体.md §7.1–7.5；code/chapter\_07/ 实际脚本}

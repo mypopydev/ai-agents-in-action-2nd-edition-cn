@@ -10,30 +10,29 @@
   \item 通过工具集成与执行追踪增强并观察 Agent
 \end{itemize}
 }
-\note{本章开始动手。建议边讲边运行 code/chapter\_02 的脚本，从 01\_first\_agent.py 逐步演进到 08\_agent\_with\_tools\_tracing.py，让学员看到「加提示 → 加类型 → 加工具 → 加追踪」的递进。}
+\note{本章开始动手。建议边讲边运行 code/chapter\_02 的脚本，从 01\_first\_agent.py 逐步演进到 08\_agent\_with\_tools\_tracing.py，让学员看到“加提示 → 加类型 → 加工具 → 加追踪”的递进。}
 \end{frame}
 
 \begin{frame}{LLM：基于概率预测 Token 的机器}
 \begin{columns}[T]
-\column{0.52\textwidth}
+\column{0.42\textwidth}
 \begin{itemize}
-  \item 模型预测「下一个 Token」的概率分布
+  \item 模型预测“下一个 Token”的概率分布
   \item Token 是文本切分单位，不等于字或词
   \item 输出具有概率性，同一输入可能得到不同结果
   \item 提示工程与采样参数共同塑造输出
 \end{itemize}
 \takeaway{把 LLM 当作概率性组件来设计，才需要类型约束、工具与评估。}
-\column{0.46\textwidth}
+\column{0.56\textwidth}
 \centering
-\includegraphics[width=0.92\linewidth,height=0.52\textheight,keepaspectratio]{CH02_F01_Lanham4.png}\\
-{\footnotesize\color{muted}原书图 2.1：Token 预测（英文原图）}
+\includegraphics[width=0.98\linewidth,height=0.62\textheight,keepaspectratio]{CH02_F01_Lanham4.png}\\
+{\scriptsize\color{muted}原书图 2.1：Token 预测（英文原图）}
 \end{columns}
-\srcnote{cn-book/2.核心组件.md §2.1.1–2.1.2}
 \end{frame}
 
 \begin{frame}{调整 Temperature、Top-p 等模型参数}
 \begin{columns}[T]
-\column{0.52\textwidth}
+\column{0.42\textwidth}
 \begin{description}
   \item[Temperature] 越高越发散，越低越确定
   \item[Top-p] 只从累计概率达 p 的候选 Token 中采样
@@ -41,30 +40,28 @@
 \end{description}
 \vspace{0.2em}
 {\small 在 Agent 中通过 \code{model_settings} 传入参数。}
-\column{0.46\textwidth}
+\column{0.56\textwidth}
 \centering
-\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH02_F03_Lanham4.png}\\
-{\footnotesize\color{muted}原书图 2.3：采样参数（英文原图）}
+\includegraphics[width=0.98\linewidth,height=0.62\textheight,keepaspectratio]{CH02_F03_Lanham4.png}\\
+{\scriptsize\color{muted}原书图 2.3：采样参数（英文原图）}
 \end{columns}
-\srcnote{cn-book/2.核心组件.md §2.1.3}
 \end{frame}
 
 \begin{frame}{提示工程：像 LLM 一样思考}
 \begin{columns}[T]
-\column{0.54\textwidth}
+\column{0.42\textwidth}
 \begin{itemize}
   \item 明确角色、任务、输出格式与约束
   \item 用分隔符区分指令与数据
   \item 给出少量示例（few-shot）稳定输出
-  \item 常见误区：假设模型「知道」未提供的上下文
+  \item 常见误区：假设模型“知道”未提供的上下文
 \end{itemize}
 \takeaway{清晰的指令 + 结构化输出，比反复猜测提示词更可靠。}
-\column{0.44\textwidth}
+\column{0.56\textwidth}
 \centering
-\includegraphics[width=0.92\linewidth,height=0.52\textheight,keepaspectratio]{CH02_F04_Lanham4.png}\\
-{\footnotesize\color{muted}原书图 2.4：提示设计（英文原图）}
+\includegraphics[width=0.98\linewidth,height=0.62\textheight,keepaspectratio]{CH02_F04_Lanham4.png}\\
+{\scriptsize\color{muted}原书图 2.4：提示设计（英文原图）}
 \end{columns}
-\srcnote{cn-book/2.核心组件.md §2.2}
 \end{frame}
 
 \begin{frame}[fragile]{最小 Agent：OpenAI Agents SDK}
@@ -84,7 +81,6 @@ print(result.final_output)
 \end{verbatim}
 \takeaway{Agent = 模型 + 指令（+ 工具/输出类型）；\code{Runner} 负责运行循环。}
 \note{先让学员运行 01\_first\_agent.py 观察输出；再强调 instructions 就是第 1 章所说的 Persona 层的落地。}
-\srcnote{cn-book/2.核心组件.md §2.3.1、清单 2.3}
 \end{frame}
 
 \begin{frame}[fragile]{类型化输出：用 Pydantic 约束结构}
@@ -104,23 +100,21 @@ agent = Agent(
 )
 \end{verbatim}
 \takeaway{\code{output_type} 把自然语言输出变成可校验、可程序消费的对象。}
-\srcnote{cn-book/2.核心组件.md §2.3.3、清单 2.5；术语见 docs/术语表.md「类型化输出」}
 \end{frame}
 
 \begin{frame}{Agent Tracing：观察执行过程}
 \begin{columns}[T]
-\column{0.52\textwidth}
+\column{0.42\textwidth}
 \begin{itemize}
   \item 追踪记录每一步的模型调用、工具调用与耗时
-  \item 定位「为什么 Agent 选了这个工具」
+  \item 定位“为什么 Agent 选了这个工具”
   \item 为第 7 章评估与 Phoenix 追踪打基础
 \end{itemize}
-\column{0.46\textwidth}
+\column{0.56\textwidth}
 \centering
-\includegraphics[width=0.92\linewidth,height=0.50\textheight,keepaspectratio]{CH02_F06_Lanham4.png}\\
-{\footnotesize\color{muted}原书图 2.6：执行追踪（英文原图）}
+\includegraphics[width=0.98\linewidth,height=0.62\textheight,keepaspectratio]{CH02_F06_Lanham4.png}\\
+{\scriptsize\color{muted}原书图 2.6：执行追踪（英文原图）}
 \end{columns}
-\srcnote{cn-book/2.核心组件.md §2.3.4}
 \end{frame}
 
 \begin{frame}[fragile]{为 Agent 提供工具}
@@ -141,7 +135,6 @@ agent = Agent(
 )
 \end{verbatim}
 \note{对照 03\_output\_types\_basic.py 与 07\_agent\_with\_tool.py：唯一实质变化是加了 @function\_tool 与 tools 参数。\_docstring\_ 再次成为工具说明。}
-\srcnote{cn-book/2.核心组件.md §2.4.1、清单 2.9}
 \end{frame}
 
 \begin{frame}{课堂练习与小结}
@@ -154,5 +147,4 @@ agent = Agent(
 \end{enumerate}
 \end{block}
 \takeaway{本章把五大功能层中的 Persona、工具与行动落到了可运行的代码。}
-\srcnote{cn-book/2.核心组件.md §2.5「练习」与「总结」}
 \end{frame}
