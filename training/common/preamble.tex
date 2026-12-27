@@ -35,7 +35,32 @@
 % 代码环境：fvextra 自动折行，清空折行箭头以免污染复制的文本
 \usepackage{fvextra}
 \fvset{breaklines=true,breakanywhere=true,breaksymbolleft={},breaksymbolright={},breakindent=1.5em,fontsize=\footnotesize}
-\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,breakanywhere=true,breaksymbolleft={},breaksymbolright={},breakindent=1.5em,fontsize=\footnotesize}
+% 代码着色配色（slides-style/docs-style 会再定义同值，此处保底以供 \lstset 求值）
+\providecolor{brand}{HTML}{1F4E79}
+\providecolor{accent}{HTML}{B4472A}
+\providecolor{muted}{HTML}{5A636E}
+\providecolor{brandlight}{HTML}{E8EFF6}
+\providecolor{codebg}{HTML}{F3F4F6}
+\usepackage{tcolorbox}
+\usepackage{listings}
+% 用 listings 重定义 verbatim：Python 关键词/字符串/注释着色，保留折行与等宽。
+% 去掉 fvextra 的 \RecustomVerbatimEnvironment，避免 slides-style.tex 的 \fvset 把 verbatim 改回单色 Verbatim。
+\lstset{
+  language=Python,
+  basicstyle=\footnotesize\ttfamily\color{black},
+  keywordstyle=\bfseries\color{brand},
+  stringstyle=\color{accent},
+  commentstyle=\color{muted}\itshape,
+  showstringspaces=false,
+  columns=fullflexible,
+  breaklines=true,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{brandlight!80!black},
+}
+\makeatletter\let\verbatim@\relax\makeatother
+\let\verbatim\relax\let\endverbatim\relax
+\lstnewenvironment{verbatim}{}{}
 
 % 行内代码：detokenize 使 _ / $ / # 等无需转义，直接可复制
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
