@@ -72,10 +72,20 @@ def title_frame(subtitle: str = "") -> str:
     )
 
 
+def toc_frame() -> str:
+    """合订版目录页（章级）：列 11 章，与章过渡页一一对应。"""
+    return "\\begin{frame}[allowframebreaks]{课程目录}\\small\\tableofcontents\\end{frame}\n"
+
+
+def chapter_section(ch: dict) -> str:
+    r"""在 \input 前发出章级 \section，使 Beamer 写入目录项与 PDF 书签。"""
+    return f"\\section{{第 {ch['num']} 章　{ch['title']}}}\n"
+
+
 def build_slides(chapters: list[dict], name: str, notes: bool = False) -> pathlib.Path:
-    tex = slides_preamble(notes) + title_frame()
+    tex = slides_preamble(notes) + title_frame() + toc_frame()
     for ch in chapters:
-        tex += f"\\input{{{ch['slides']}}}\n"
+        tex += chapter_section(ch) + f"\\input{{{ch['slides']}}}\n"
     tex += "\\end{document}\n"
     return compile_tex(name, tex, notes)
 
@@ -122,9 +132,9 @@ def build_agenda() -> pathlib.Path:
 
 
 def build_instructor(chapters: list[dict]) -> pathlib.Path:
-    tex = slides_preamble(notes=True) + title_frame("讲师备注版")
+    tex = slides_preamble(notes=True) + title_frame("讲师备注版") + toc_frame()
     for ch in chapters:
-        tex += f"\\input{{{ch['slides']}}}\n"
+        tex += chapter_section(ch) + f"\\input{{{ch['slides']}}}\n"
     tex += "\\end{document}\n"
     return compile_tex("instructor", tex)
 
