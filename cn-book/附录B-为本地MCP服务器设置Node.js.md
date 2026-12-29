@@ -2,11 +2,11 @@
 
 许多 Model Context Protocol（MCP，模型上下文协议）服务器都是以 Node.js 包的形式发布在公共 npm 仓库中的。在本地运行这些服务器最方便的方法是使用 `npx`——一个随 Node.js 一同提供的小型命令行工具。给定包名后，`npx` 会在尚未缓存时先下载该包，再解析其可执行入口并运行，全部只需一条命令。借助这一机制，你可以让 Claude Desktop、IDE 插件或自定义 Agent 等 MCP 客户端直接连接到一个全新的 MCP 服务器，而无需自己编写任何安装脚本。
 
-在使用这些功能之前，你需要确保机器上已经安装了可用的 Node.js 环境。本附录将完整介绍整个配置流程。内容分为四个部分，并按照自然的配置顺序组织：安装 Node.js、验证 `node` 和 `npx` 是否已加入 PATH、使用 `npx` 运行 MCP 服务器，以及最后排查常见问题并长期维护你的安装环境。
+在使用这些功能之前，你需要确保机器上已经安装了可用的 Node.js 环境。本附录将完整介绍整个配置流程。内容按实际配置的先后顺序分为四节：安装 Node.js、验证 `node` 和 `npx` 是否已加入 PATH、使用 `npx` 运行 MCP 服务器，以及最后排查常见问题并长期维护你的安装环境。
 
 ## B.1 安装 Node.js
 
-Node.js 是 `npx` 所依赖的 JavaScript 运行时，并且它会通过同一个安装程序同时安装 `npm`（包管理器）和 `npx`。对于本书涉及的 MCP 服务器，建议安装 Node 20 或更高版本的长期支持版（LTS）。以下小节分别介绍各主流操作系统推荐的安装方式。
+Node.js 是 `npx` 所依赖的 JavaScript 运行时，同一个安装程序还会一并附带 `npm`（包管理器）和 `npx`。对于本书涉及的 MCP 服务器，建议安装 Node 20 或更高版本的长期支持版（LTS）。以下小节分别介绍各主流操作系统推荐的安装方式。
 
 ### B.1.1 在 Windows 上安装 Node.js
 
@@ -45,7 +45,7 @@ brew install node
 
 ### B.1.3 在 Linux 或 WSL 上安装 Node.js
 
-在 Linux 和 Windows Subsystem for Linux（WSL）环境中，推荐使用 `nvm`（Node Version Manager，Node 版本管理器）。
+在 Linux 和 Windows Subsystem for Linux（WSL）环境中，推荐使用 `nvm`（Node Version Manager，即 Node 版本管理器）。
 
 与发行版自带的软件包不同，`nvm` 允许你按项目切换 Node 版本，而无需使用 `sudo`。
 
@@ -111,7 +111,7 @@ npx --version
 
 ### B.3.1 npx 命令结构
 
-使用 `npx` 启动 MCP 服务器的典型命令如下：
+使用 `npx` 启动 MCP 服务器的典型命令由四部分组成：
 
 ```bash
 npx -y <package-name> [server-arguments...]
@@ -138,7 +138,7 @@ npx -y @modelcontextprotocol/server-filesystem /path/to/allowed/directory
 npx -y @modelcontextprotocol/server-filesystem C:\Users\you\Documents
 ```
 
-第一次运行时需要下载软件包，因此可能需要几秒钟；之后再次运行时，通常会立即启动。
+第一次运行时需要下载软件包，因此可能需要几秒钟；之后再次运行时几乎会立即启动。
 
 服务器启动后即按 MCP 协议经标准输入／输出（stdin/stdout）与客户端通信。直接在终端中运行它主要用于确认环境是否正常：服务器会输出启动信息，然后等待来自 stdin 的 MCP 消息。
 
@@ -187,7 +187,7 @@ Filesystem MCP Server 的配置示例如下：
 
   或将该命令加入 Shell 启动文件（例如 `.bashrc`、`.zshrc`）。
 
-* `EACCES` 安装权限错误：你用 `sudo` 安装了 Node，缓存现归 `root` 所有；推荐卸载系统级安装，改用 `nvm` 把 Node 装到用户主目录
+* `EACCES` 安装权限错误：你用 `sudo` 安装了 Node，缓存现归 `root` 所有；推荐卸载系统级安装，改用 `nvm` 把 Node 装到用户主目录。
 
 * MCP 客户端报告“服务器立即退出”：请直接在终端中执行同样的 `npx` 命令。MCP 服务器输出的错误信息通常会显示在终端中，但客户端往往会吞掉这些信息，因此无法直接看到。
 

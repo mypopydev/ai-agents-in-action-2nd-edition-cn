@@ -60,7 +60,7 @@
 
 ### 第四部分：部署与高级主题 | Part Four: Deployment & Advanced Topics
 - [第 8 章 部署 Agent 和 Agent 系统](cn-book/8.部署智能体与智能体系统.md)
-- [第 9 章 理解 Agentic Loop（Agent 循环）](cn-book/9.理解智能体循环.md)
+- [第 9 章 理解 Agent 循环（Agentic Loop）](cn-book/9.理解智能体循环.md)
 - [第 10 章 探索能够思考、监控和自适应的认知 Agent](cn-book/10.探索会思考、监控和适应的认知智能体.md)
 - [第 11 章 构建 Agent 系统的技巧（Tips for building agentic systems）](cn-book/11.构建智能体系统的实用技巧.md)
 
@@ -128,7 +128,7 @@
 - 使用 Docker 将 Agent 系统部署到生产环境
 - 安全、保障与治理的关键考量
 
-**第 9 章 理解 Agentic Loop（Agent 循环）**
+**第 9 章 理解 Agent 循环（Agentic Loop）**
 - 内部 SPAL 循环、外部任务循环与元循环
 - 构建深度研究 Agent
 - 实现多智能体编排循环
