@@ -80,7 +80,7 @@ BASELINE: dict[str, object] = {
     # 28 处（定译见 docs/术语表.md 第二节）——“客服 Agent”→“客户支持 Agent”
     # 使 Agent +1、appB“MCP 服务”→“MCP 服务器”+1、“批评型 Agent”→
     # “批评 Agent”+1；第 37 行“这一模型”→“这些功能层”的指代修复不改词频。
-    "Agent": 3285,
+    "Agent": 3286,
     "正文独立「智能体」": 0,
     "多/单智能体": 97,
     "MCP 服务器": 249,
