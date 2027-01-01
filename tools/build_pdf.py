@@ -107,6 +107,10 @@ HEADER_TEX = r"""
 % ============ 字体 ============
 % 等宽（代码块）：Menlo 覆盖 ≤ ≈ ≥ ⚠ ➥ → ⇒ ● ▶
 \setmonofont{Menlo}[Scale=0.92]
+% 行内代码（pandoc 输出 \texttt）统一比正文小一档：正文 11pt、行内代码 \small（≈10pt）。
+% 用绝对 \small 而非相对缩放，图注本身已是 \small，故图注内 \texttt 不会二次缩小。
+% 代码块走 Verbatim/\ttfamily，不受此重定义影响。
+\renewcommand{\texttt}[1]{{\small\ttfamily #1}}
 % 正文拉丁字体（Latin Modern）缺 数学运算符 / 杂项符号 / 补充箭头 区，
 % 回退到 Apple Symbols。注意 fontspec 的区间回退只生效一个字体，必须是最后一个。
 \setmainfont{Apple Symbols}[Range={mathematical-operators,miscellaneous-symbols,supplemental-arrows-a},Scale=MatchLowercase]
